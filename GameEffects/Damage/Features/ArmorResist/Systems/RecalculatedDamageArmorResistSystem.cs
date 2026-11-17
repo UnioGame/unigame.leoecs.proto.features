@@ -11,7 +11,7 @@
 	using UniGame.LeoEcs.Bootstrap.Runtime.Attributes;
 
 	/// <summary>
-	/// Уменьшает физический урон на величину брони цели.
+	/// Уменьшает физический урон на процент сопротивления брони цели (ArmorResist, 0–100).
 	/// </summary>
 #if ENABLE_IL2CPP
 	using Unity.IL2CPP.CompilerServices;
