@@ -18,8 +18,7 @@ namespace UniGame.Ecs.Proto.GameAi.MoveToTarget.Systems
     using Unity.Mathematics;
 
     /// <summary>
-    /// Действие ИИ «идти к цели»: разворачивает агента к цели и отправляет NavMeshAgent туда. У цели (ближе
-    /// 0.5 м) останавливает.
+    /// Действие ИИ «идти к цели»: отправляет NavMeshAgent к цели, у цели (ближе 0.5 м) останавливает.
     /// </summary>
 #if ENABLE_IL2CPP
     using Unity.IL2CPP.CompilerServices;
@@ -55,7 +54,6 @@ namespace UniGame.Ecs.Proto.GameAi.MoveToTarget.Systems
             foreach (var entity in _filter)
             {
                 ref var moveToTargetComponent = ref _moveToTargetAspect.ToTargetAction.Get(entity);
-                ref var directionComponent = ref _moveToTargetAspect.Direction.Get(entity);
                 ref var transformComponent = ref _moveToTargetAspect.Position.Get(entity);
 
                 var position = transformComponent.Position;
@@ -63,12 +61,9 @@ namespace UniGame.Ecs.Proto.GameAi.MoveToTarget.Systems
                 var sqrDistance = math.distancesq(targetPosition,position);
                 
                 ref var destination = ref moveToTargetComponent.Position;
-                ref var rotateToPoint = ref _navMeshAgentAspect.RotateToPoint.GetOrAddComponent(entity);
-                rotateToPoint.Point = destination;
-                
-                if(_moveToTargetAspect.ActiveView.Has(entity))
-                    rotateToPoint.Point = directionComponent.Forward + position;
-                
+
+                // Поворот не ставим: на ходу NavMeshAgent сам смотрит по направлению пути. Разворот к конечной
+                // точке по прямой перетирал его, и юнит шёл боком, глядя на цель через поворот дороги.
                 if (sqrDistance < minSqrDistance)
                 {
                     _navMeshAgentAspect.NavMeshAgentStop.GetOrAddComponent(entity);

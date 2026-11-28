@@ -2,7 +2,6 @@ namespace UniGame.Ecs.Proto.GameAi.ActivateAbility
 {
     using System;
     using Ability.Aspects;
-    using Ability.Common.Components;
     using AI.Components;
     using Components;
     using Game.Code.Ai.ActivateAbility;
@@ -36,7 +35,6 @@ namespace UniGame.Ecs.Proto.GameAi.ActivateAbility
     public class SelectAbilityTargetsByRangePlannerSystem : IProtoRunSystem
     {
         private AbilityAspect _abilityTools;
-        //private AbilityTargetTools _targetTools;
         private TargetSelectionSystem _targetSelection;
         
         private AbilityAiActionAspect _targetAspect;
@@ -55,10 +53,6 @@ namespace UniGame.Ecs.Proto.GameAi.ActivateAbility
             .Exc<AbilityAiActionTargetComponent>()
             .Exc<PrepareToDeathComponent>()
             .End();
-        
-        private ProtoIt _abilityRequestFilter= It
-            .Chain<ApplyAbilityBySlotSelfRequest>()
-            .End();
 
         public void Run()
         {
@@ -67,29 +61,18 @@ namespace UniGame.Ecs.Proto.GameAi.ActivateAbility
                 var abilityInUse = _abilityTools.GetNonDefaultAbilityInUse(entity);
                 if(abilityInUse.Unpack(_world,out var ability)) continue;
                 
-                ref var radiusComponent = ref _targetAspect.ByRangeAbility.Get(entity);
                 ref var rangeComponent = ref _targetAspect.ByRangeAbility.Get(entity);
                 var abilityFilters = rangeComponent.FilterData;
-                var targetFound = false;
 
                 // the kd-tree query takes a plain radius; only the min distance is compared squared
-                var radius = radiusComponent.Radius;
-                var sqrMinDistance = radiusComponent.MinDistance * radiusComponent.MinDistance;
-                
+                var radius = rangeComponent.Radius;
+                var sqrMinDistance = rangeComponent.MinDistance * rangeComponent.MinDistance;
+
                 for (var index = 0; index < abilityFilters.Length; index++)
                 {
                     ref var abilityFilter = ref rangeComponent.FilterData[index];
                     var abilitySlot = abilityFilter.Slot;
                     var abilityEntity = _abilityTools.GetAbilityBySlot(entity, abilitySlot);
-                    
-                    foreach (var abilityRequestEntity in _abilityRequestFilter)
-                    {
-                        if(!entity.Equals(abilityRequestEntity)) continue;
-                        var requestAbility =_abilityTools.GetAbilityBySlot(entity, abilitySlot);
-                        if(requestAbility.Unpack(_world,out var newAbility))
-                            abilityEntity = requestAbility;
-                        break;
-                    }
 
                     if(!abilityEntity.Unpack(_world,out var targetAbility)) continue;
                     
@@ -101,28 +84,22 @@ namespace UniGame.Ecs.Proto.GameAi.ActivateAbility
 
                     if (abilityTargetEntity.Equals(TargetSelectionData.EmptyResult))
                     {
-                       // _targetTools.ClearAbilityTargets(targetAbility);
                         continue;
                     }
 
                     var packedTarget = abilityTargetEntity.PackEntity(_world);
-                    
-                    //_targetTools.SetAbilityTarget(targetAbility,packedTarget,abilitySlot);
-                    
-                    var cooldownPassed = _abilityTools.IsAbilityCooldownPassed(targetAbility);
-                    
-                    //проверяем кулдаун абилки, если он не прошел - игнорируем
-                    if (targetFound || !cooldownPassed) continue;
-                    
+
                     ref var activeTargetComponent = ref _targetAspect.ActiveTarget.GetOrAddComponent(targetAbility);
                     activeTargetComponent.Value = packedTarget;
-                    
-                    targetFound = true;
+
                     ref var targetComponent = ref _targetAspect.AiTarget.Add(entity);
-                        
+
                     targetComponent.Ability = targetAbility.PackEntity(_world);
                     targetComponent.AbilityCellId = abilitySlot;
                     targetComponent.AbilityTarget = packedTarget;
+
+                    // Слоты идут по порядку: у этой способности нашлась цель — применяем её, дальше не ищем
+                    break;
                 }
             }
         }
@@ -193,10 +170,7 @@ namespace UniGame.Ecs.Proto.GameAi.ActivateAbility
                 target = selectionEntity;
             }
             
-            if (target.Equals(TargetSelectionData.EmptyResult))
-                return TargetSelectionData.EmptyResult;
-
-            return target;
+            return target.Equals(TargetSelectionData.EmptyResult) ? TargetSelectionData.EmptyResult : target;
         }
     }
 }

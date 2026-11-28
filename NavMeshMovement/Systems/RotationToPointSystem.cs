@@ -8,6 +8,7 @@
     using UniGame.LeoEcs.Bootstrap.Runtime.Attributes;
     using UniGame.LeoEcs.Shared.Components;
     using Unity.Mathematics;
+    using UnityEngine;
 
     /// <summary>
     /// Разворачивает сущность к точке из запроса. Поворот только по горизонтали, вокруг оси Y.
@@ -50,7 +51,18 @@
                 offset.y = 0f;
                 if (math.lengthsq(offset) < 1e-6f) continue;
 
-                transform.forward = math.normalize(offset);
+                var look = Quaternion.LookRotation(math.normalize(offset));
+
+                // Поворачиваем с угловой скоростью из настроек движения. Мгновенный разворот на 180°
+                // обгоняет тело: модель уже смотрит назад, а агент ещё едет вперёд и тормозит.
+                // Нулевая скорость поворота - разворот мгновенный, как раньше.
+                var angularSpeed = _navigationAspect.RotationSpeed.Has(entity)
+                    ? _navigationAspect.RotationSpeed.Get(entity).Value
+                    : 0f;
+
+                transform.rotation = angularSpeed > 0f
+                    ? Quaternion.RotateTowards(transform.rotation, look, angularSpeed * UnityEngine.Time.deltaTime)
+                    : look;
             }
         }
     }

@@ -23,6 +23,7 @@
         public ProtoPool<TransformPositionComponent> Position;
         public ProtoPool<TransformDirectionComponent> Direction;
         public ProtoPool<AbilityActionActiveTargetComponent> ActiveTarget;
+        public ProtoPool<PrepareToDeathComponent> PrepareToDeath;
         public ProtoPool<LayerIdComponent> LayerId;
         public ProtoPool<EntityAvatarComponent> Avatar;
         public ProtoPool<AbilityAiActionTargetComponent> AiTarget;

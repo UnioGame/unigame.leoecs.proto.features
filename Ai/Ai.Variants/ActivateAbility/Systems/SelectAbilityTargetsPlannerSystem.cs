@@ -36,8 +36,7 @@ namespace UniGame.Ecs.Proto.GameAi.ActivateAbility
     public class SelectAbilityTargetsPlannerSystem : IProtoRunSystem
     {
         private AbilityAspect _abilityTools;
-        //private AbilityTargetTools _targetTools;
-        
+
         private ProtoWorld _world;
         private AbilityAiActionAspect _targetAspect;
         private AbilityOwnerAspect _abilityOwnerAspect;
@@ -65,12 +64,9 @@ namespace UniGame.Ecs.Proto.GameAi.ActivateAbility
                 
                 ref var defaultAbilityComponent = ref _targetAspect.DefaultAbility.Get(entity);
                 var abilityFilters = defaultAbilityComponent.FilterData;
-                var targetFound = false;
 
                 for (var index = 0; index < abilityFilters.Length; index++)
                 {
-                    if(targetFound) break;
-                    
                     ref var abilityFilter = ref defaultAbilityComponent.FilterData[index];
                     var slot = abilityFilter.Slot;
 
@@ -87,28 +83,22 @@ namespace UniGame.Ecs.Proto.GameAi.ActivateAbility
                     
                     if ((int)abilityTargetEntity < 0)
                     {
-                        //_targetTools.ClearAbilityTargets(abilityEntity);
                         continue;
                     }
 
                     var packedTarget = _world.PackEntity(abilityTargetEntity);
-   
-                   // _targetTools.SetAbilityTarget(abilityEntity,packedTarget,slot);
-                    
-                    var cooldownPassed = _abilityTools.IsAbilityCooldownPassed(abilityEntity);
-                    
-                    //проверяем кулдаун абилки, если он не прошел - игнорируем
-                    if (targetFound || !cooldownPassed) continue;
-                    
+
                     ref var activeTargetComponent = ref _targetAspect.ActiveTarget.GetOrAddComponent(abilityEntity);
                     activeTargetComponent.Value = packedTarget;
-                    
-                    targetFound = true;
+
                     ref var targetComponent = ref _targetAspect.AiTarget.Add(entity);
-                        
+
                     targetComponent.Ability = _world.PackEntity(abilityEntity);
                     targetComponent.AbilityCellId = slot;
                     targetComponent.AbilityTarget = packedTarget;
+
+                    // Слоты идут по порядку: у этой способности нашлась цель — применяем её, дальше не ищем
+                    break;
                 }
             }
         }
@@ -125,6 +115,16 @@ namespace UniGame.Ecs.Proto.GameAi.ActivateAbility
             ref var positionComponent = ref _targetAspect.Position.Get(entity);
             
             var entityPosition = positionComponent.Position;
+            
+            if (activeTargetComponent.Value.Unpack(_world, out var activeTarget)
+                && !_targetAspect.PrepareToDeath.Has(activeTarget)
+                && _targetAspect.Position.Has(activeTarget))
+            {
+                ref var activePosition = ref _targetAspect.Position.Get(activeTarget);
+                var radius = radiusComponent.Value;
+                if (math.distancesq(activePosition.Position, entityPosition) <= radius * radius)
+                    return activeTarget;
+            }
             
             //create relation mask by gamelayer id
             var gameLayerMask = filterComponent.Value.GetFilterMask(gameLayerComponent.Value);
@@ -149,7 +149,7 @@ namespace UniGame.Ecs.Proto.GameAi.ActivateAbility
 
                 ref var position = ref transformComponent.Position;
                 // Priorities is not serialized when UsePriority is off, so it can be null
-                var count = filter.UsePriority && filter.Priorities != null ? filter.Priorities.Length : 0;
+                var count = filter is { UsePriority: true, Priorities: not null } ? filter.Priorities.Length : 0;
                 var priorities = filter.Priorities;
                 var priority = 0f;
 
