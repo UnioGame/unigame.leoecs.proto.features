@@ -22,7 +22,8 @@ namespace UniGame.Ecs.Proto.GameAi.ActivateAbility
 
     /// <summary>
     /// Ищет цель для способности «бей при первой возможности»: перебирает слоты агента и берёт первого
-    /// подходящего врага в радиусе способности.
+    /// подходящего врага в радиусе способности. Занятую цель (TargetCrowdedComponent) берёт, только если
+    /// свободных в радиусе нет.
     /// </summary>
 #if ENABLE_IL2CPP
     using Unity.IL2CPP.CompilerServices;
@@ -119,6 +120,7 @@ namespace UniGame.Ecs.Proto.GameAi.ActivateAbility
             if (activeTargetComponent.Value.Unpack(_world, out var activeTarget)
                 && !_targetAspect.PrepareToDeath.Has(activeTarget)
                 && !_targetAspect.Hidden.Has(activeTarget)
+                && !IsCrowdedFor(entity, activeTarget)
                 && _targetAspect.Position.Has(activeTarget))
             {
                 ref var activePosition = ref _targetAspect.Position.Get(activeTarget);
@@ -140,6 +142,10 @@ namespace UniGame.Ecs.Proto.GameAi.ActivateAbility
             var target = TargetSelectionData.EmptyResult;
             var maxPriority = float.MinValue;
             var distanceToTarget = float.MaxValue;
+
+            var crowdedTarget = TargetSelectionData.EmptyResult;
+            var crowdedPriority = float.MinValue;
+            var crowdedDistance = float.MaxValue;
 
             for (var j = 0; j < amount; j++)
             {
@@ -165,21 +171,46 @@ namespace UniGame.Ecs.Proto.GameAi.ActivateAbility
                     priority += mult;
                 }
   
-                if (priority < maxPriority) continue;
-
                 var distance = math.distancesq(position, entityPosition);
-                
-                // equal priority: the nearer target wins
-                if (priority <= maxPriority && distance >= distanceToTarget) continue;
+
+                // Занятую цель держим про запас. Она нужна, только если свободных нет
+                if (IsCrowdedFor(entity, selectionEntity))
+                {
+                    if (IsBetter(priority, distance, crowdedPriority, crowdedDistance))
+                    {
+                        crowdedPriority = priority;
+                        crowdedDistance = distance;
+                        crowdedTarget = selectionEntity;
+                    }
+                    continue;
+                }
+
+                if (!IsBetter(priority, distance, maxPriority, distanceToTarget)) continue;
 
                 maxPriority = priority;
                 distanceToTarget = distance;
                 target = selectionEntity;
             }
-            
-            return target.Equals(TargetSelectionData.EmptyResult) 
-                ? TargetSelectionData.EmptyResult 
-                : target;
+
+            return target.Equals(TargetSelectionData.EmptyResult) ? crowdedTarget : target;
+        }
+
+        // Важнее приоритет, при равном ближе
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static bool IsBetter(float priority, float distance, float bestPriority, float bestDistance) =>
+            priority > bestPriority || (priority >= bestPriority && distance < bestDistance);
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private bool IsCrowdedFor(ProtoEntity entity, ProtoEntity target)
+        {
+            if (!_targetAspect.Crowded.Has(target))
+                return false;
+
+            if (!_targetAspect.Reserved.Has(entity))
+                return true;
+
+            ref var reserved = ref _targetAspect.Reserved.Get(entity);
+            return !reserved.Target.Unpack(_world, out var reservedTarget) || !reservedTarget.Equals(target);
         }
     }
 }

@@ -26,6 +26,8 @@
         public ProtoPool<AbilityActionActiveTargetComponent> ActiveTarget;
         public ProtoPool<PrepareToDeathComponent> PrepareToDeath;
         public ProtoPool<TargetHiddenComponent> Hidden;
+        public ProtoPool<TargetCrowdedComponent> Crowded;
+        public ProtoPool<TargetReservedComponent> Reserved;
         public ProtoPool<LayerIdComponent> LayerId;
         public ProtoPool<EntityAvatarComponent> Avatar;
         public ProtoPool<AbilityAiActionTargetComponent> AiTarget;

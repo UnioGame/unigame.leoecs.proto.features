@@ -19,7 +19,7 @@ namespace UniGame.Ecs.Proto.GameAi.MoveToTarget.Systems
 
     /// <summary>
     /// Ищет врагов нужных категорий в поле зрения агента и добавляет лучшую цель в список целей движения.
-    /// Ближние цели важнее дальних.
+    /// Ближние цели важнее дальних. Занятую цель (TargetCrowdedComponent) берёт, только если свободных нет.
     /// </summary>
 #if ENABLE_IL2CPP
     using Unity.IL2CPP.CompilerServices;
@@ -77,6 +77,11 @@ namespace UniGame.Ecs.Proto.GameAi.MoveToTarget.Systems
                 var targetPosition = position;
                 var minPriority = plannerComponent.MinFilteredTargetPriority;
 
+                var crowdedEntity = TargetSelectionData.EmptyResult;
+                var crowdedPriority = float.MinValue;
+                var crowdedDistance = float.MaxValue;
+                var crowdedPosition = position;
+
                 var sqrEffectiveDistance = plannerComponent.EffectiveDistance * plannerComponent.EffectiveDistance;
                 
                 foreach (var category in plannerComponent.FilterData)
@@ -108,6 +113,18 @@ namespace UniGame.Ecs.Proto.GameAi.MoveToTarget.Systems
                         
                         priority += distancePriority;
 
+                        // Занятую цель держим про запас. Она нужна, только если свободных нет
+                        if (IsCrowdedFor(entity, selectionEntity))
+                        {
+                            if (priority <= crowdedPriority) continue;
+
+                            crowdedDistance = distance;
+                            crowdedPriority = priority;
+                            crowdedEntity = selectionEntity;
+                            crowdedPosition = selectionPosition;
+                            continue;
+                        }
+
                         if (priority <= targetPriority) continue;
 
                         distanceToTarget = distance;
@@ -115,6 +132,14 @@ namespace UniGame.Ecs.Proto.GameAi.MoveToTarget.Systems
                         targetEntity = selectionEntity;
                         targetPosition = selectionPosition;
                     }
+                }
+
+                if (targetEntity.Equals(TargetSelectionData.EmptyResult))
+                {
+                    distanceToTarget = crowdedDistance;
+                    targetPriority = crowdedPriority;
+                    targetEntity = crowdedEntity;
+                    targetPosition = crowdedPosition;
                 }
 
                 if (targetEntity.Equals(TargetSelectionData.EmptyResult))
@@ -139,6 +164,18 @@ namespace UniGame.Ecs.Proto.GameAi.MoveToTarget.Systems
             
                 component.Goals.Add(value);
             }
+        }
+
+        private bool IsCrowdedFor(ProtoEntity entity, ProtoEntity target)
+        {
+            if (!_moveToTargetAspect.Crowded.Has(target))
+                return false;
+
+            if (!_moveToTargetAspect.Reserved.Has(entity))
+                return true;
+
+            ref var reserved = ref _moveToTargetAspect.Reserved.Get(entity);
+            return !reserved.Target.Unpack(_world, out var reservedTarget) || !reservedTarget.Equals(target);
         }
     }
 }
