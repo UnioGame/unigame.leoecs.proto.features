@@ -10,6 +10,7 @@
     using UniGame.Ecs.Proto.GameLayers.Category.Components;
     using UniGame.Ecs.Proto.GameLayers.Layer.Components;
     using UniGame.Ecs.Proto.GameLayers.Relationship.Components;
+    using UniGame.Ecs.Proto.TargetSelection.Components;
     using UniGame.LeoEcs.Shared.Components;
     using UniGame.LeoEcs.Bootstrap;
 
@@ -24,6 +25,7 @@
         public ProtoPool<TransformDirectionComponent> Direction;
         public ProtoPool<AbilityActionActiveTargetComponent> ActiveTarget;
         public ProtoPool<PrepareToDeathComponent> PrepareToDeath;
+        public ProtoPool<TargetHiddenComponent> Hidden;
         public ProtoPool<LayerIdComponent> LayerId;
         public ProtoPool<EntityAvatarComponent> Avatar;
         public ProtoPool<AbilityAiActionTargetComponent> AiTarget;

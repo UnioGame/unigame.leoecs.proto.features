@@ -118,6 +118,7 @@ namespace UniGame.Ecs.Proto.GameAi.ActivateAbility
             
             if (activeTargetComponent.Value.Unpack(_world, out var activeTarget)
                 && !_targetAspect.PrepareToDeath.Has(activeTarget)
+                && !_targetAspect.Hidden.Has(activeTarget)
                 && _targetAspect.Position.Has(activeTarget))
             {
                 ref var activePosition = ref _targetAspect.Position.Get(activeTarget);
