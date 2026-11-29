@@ -78,6 +78,7 @@ namespace UniGame.Ecs.Proto.GameAi.MoveToTarget.Systems
                 ref var component = ref _moveToTargetAspect.ToTargetAction.GetOrAddComponent(entity);
 
                 component.Position = goal.Position;
+                component.Target = goal.Target;
                 component.Effects = goal.Effects;
 
                 var plannerData = plannerComponent.PlannerData;

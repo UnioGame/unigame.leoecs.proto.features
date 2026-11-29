@@ -1,6 +1,7 @@
 ﻿namespace UniGame.Ecs.Proto.Movement.Components
 {
     using System;
+    using Leopotam.EcsProto.QoL;
     using Unity.Mathematics;
 
     /// <summary>
@@ -17,5 +18,12 @@
     public struct MovementPointSelfRequest
     {
         public float3 Value;
+
+        /// <summary>
+        /// К кому юнит идёт, если точка — это чья-то позиция, например врага.
+        /// Само движение это поле не читает. Оно нужно системам, которые решают, куда юниту идти.
+        /// Если юнит идёт просто в точку, поле пустое.
+        /// </summary>
+        public ProtoPackedEntity Target;
     }
 }

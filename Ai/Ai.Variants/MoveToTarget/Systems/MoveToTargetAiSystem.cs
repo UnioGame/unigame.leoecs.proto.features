@@ -73,6 +73,7 @@ namespace UniGame.Ecs.Proto.GameAi.MoveToTarget.Systems
                 // only after the stop check: an added request with default Value would send the unit to (0, 0, 0)
                 ref var targetComponentRequest = ref _navMeshAgentAspect.MovementTargetPoint.GetOrAddComponent(entity);
                 targetComponentRequest.Value = destination;
+                targetComponentRequest.Target = moveToTargetComponent.Target;
                 var packedEntity = _world.PackEntity(entity);
                 moveToTargetComponent.Effects.CreateRequests(_world,packedEntity,packedEntity);
             }

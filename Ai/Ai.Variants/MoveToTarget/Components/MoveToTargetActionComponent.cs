@@ -3,10 +3,11 @@ namespace UniGame.Ecs.Proto.GameAi.MoveToTarget.Components
     using System;
     using System.Collections.Generic;
     using Game.Code.Configuration.Runtime.Effects.Abstract;
+    using Leopotam.EcsProto.QoL;
     using Unity.Mathematics;
 
     /// <summary>
-    /// Действие ИИ «иди туда» на этот кадр: куда идти и какие эффекты повесить на время движения.
+    /// ИИ решил, что в этом кадре юнит идёт. Здесь записано, куда он идёт и к кому.
     /// </summary>
 #if ENABLE_IL2CPP
     using Unity.IL2CPP.CompilerServices;
@@ -18,7 +19,19 @@ namespace UniGame.Ecs.Proto.GameAi.MoveToTarget.Components
     [Serializable]
     public struct MoveToTargetActionComponent
     {
+        /// <summary>
+        /// Куда идти.
+        /// </summary>
         public float3 Position;
+
+        /// <summary>
+        /// К кому юнит идёт: к врагу или к точке интереса. Если он идёт просто в точку, поле пустое.
+        /// </summary>
+        public ProtoPackedEntity Target;
+
+        /// <summary>
+        /// Эффекты, которые висят на юните, пока он идёт.
+        /// </summary>
         public List<IEffectConfiguration> Effects;
     }
 }
