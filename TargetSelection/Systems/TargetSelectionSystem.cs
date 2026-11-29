@@ -166,6 +166,9 @@
             if (!_targetSelectionAspect.Layer.Has(entity) || !_targetSelectionAspect.Category.Has(entity))
                 return false;
 
+            if (_targetSelectionAspect.Hidden.Has(entity))
+                return false;
+
             ref var layerComponent = ref _targetSelectionAspect.Layer.Get(entity);
             ref var categoryComponent = ref _targetSelectionAspect.Category.Get(entity);
             var layer = layerComponent.Value;

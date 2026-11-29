@@ -31,6 +31,7 @@
         public ProtoPool<MoveToPoiGoalsComponent> ToPoiGoals;
         public ProtoPool<MoveToTargetActionComponent> ToTargetAction;
         public ProtoPool<MoveToTargetPlannerComponent> ToTargetPlanner;
+        public ProtoPool<TargetAnchorComponent> Anchor;
         public ProtoPool<CategoryIdComponent> CategoryId;
         public ProtoPool<LayerIdComponent> Layer;
         public ProtoPool<RadiusComponent> Radius;

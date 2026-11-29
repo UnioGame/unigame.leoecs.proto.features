@@ -65,6 +65,11 @@ namespace UniGame.Ecs.Proto.GameAi.MoveToTarget.Systems
 
                 var targetEntity = TargetSelectionData.EmptyResult;
                 ref var position = ref transformComponent.Position;
+
+                // Близость целей считаем от точки привязки, если она есть. Дошёл ли юнит, считаем от него самого
+                var priorityOrigin = _moveToTargetAspect.Anchor.Has(entity)
+                    ? _moveToTargetAspect.Anchor.Get(entity).Position
+                    : position;
                 
                 var targetPriority = float.MinValue;
                 var maxDistancePriority = plannerComponent.MaxPriorityByDistance;
@@ -95,10 +100,11 @@ namespace UniGame.Ecs.Proto.GameAi.MoveToTarget.Systems
                         ref var selectionPosition = ref selectionTransformComponent.Position;
                         
                         var distance = math.distancesq(selectionPosition, position);
+                        var originDistance = math.distancesq(selectionPosition, priorityOrigin);
                         
                         var distancePriority = sqrEffectiveDistance <= 0
                             ? 0
-                            : math.lerp(maxDistancePriority, 0, distance / sqrEffectiveDistance);
+                            : math.lerp(maxDistancePriority, 0, originDistance / sqrEffectiveDistance);
                         
                         priority += distancePriority;
 

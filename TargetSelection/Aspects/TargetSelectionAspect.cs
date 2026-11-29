@@ -25,6 +25,7 @@
         public ProtoPool<EntityAvatarComponent> Avatar;
         public ProtoPool<KDTreeDataComponent> KDData;
         public ProtoPool<DisabledComponent> Disabled;
+        public ProtoPool<TargetHiddenComponent> Hidden;
         
         public ProtoPool<RadiusComponent> Radius;
         public ProtoPool<RelationshipIdComponent> Relationship;
