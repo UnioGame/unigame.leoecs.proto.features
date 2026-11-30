@@ -2,6 +2,7 @@
 {
     using System;
     using Components;
+    using Game.Ecs.Characteristics.Health.Components;
     using Game.Ecs.Core.Components;
     using LeoEcs.Bootstrap;
     using LeoEcs.Shared.Components;
@@ -25,10 +26,11 @@
         private ProtoWorld _world;
         private UnityAspect _unityAspect;
 
-        private ProtoIt _poolableFilter = It
+        private ProtoItExc _poolableFilter = It
             .Chain<PoolableComponent>()
             .Inc<GameObjectComponent>()
             .Inc<PrepareToDeathComponent>()
+            .Exc<AwaitDeathCompleteComponent>()
             .End();
 
         public void Run()
