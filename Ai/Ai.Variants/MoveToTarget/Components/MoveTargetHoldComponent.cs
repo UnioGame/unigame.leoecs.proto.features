@@ -18,5 +18,15 @@
     public struct MoveTargetHoldComponent
     {
         public ProtoPackedEntity Target;
+
+        /// <summary>
+        /// У прежней цели сейчас нет места для этого юнита.
+        /// </summary>
+        public bool Crowded;
+
+        /// <summary>
+        /// Время игры, когда у прежней цели не стало места для юнита.
+        /// </summary>
+        public float CrowdedSince;
     }
 }
