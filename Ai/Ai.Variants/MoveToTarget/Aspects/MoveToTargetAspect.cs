@@ -33,6 +33,7 @@
         public ProtoPool<MoveToTargetActionComponent> ToTargetAction;
         public ProtoPool<MoveToTargetPlannerComponent> ToTargetPlanner;
         public ProtoPool<TargetAnchorComponent> Anchor;
+        public ProtoPool<MoveTargetHoldComponent> Hold;
         public ProtoPool<TargetCrowdedComponent> Crowded;
         public ProtoPool<TargetReservedComponent> Reserved;
         public ProtoPool<CategoryIdComponent> CategoryId;

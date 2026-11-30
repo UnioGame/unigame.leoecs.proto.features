@@ -32,12 +32,18 @@
         /// Максимальный приоритет который добавляется за близость к цели
         /// </summary>
         public float MaxPriorityByDistance;
+
+        /// <summary>
+        /// Насколько метров новая цель должна быть ближе прежней, чтобы юнит переключился на неё. 0 отключает удержание.
+        /// </summary>
+        public float HoldDistance;
                 
         public void Apply(ref MoveByCategoryComponent component)
         {
             component.FilterData = FilterData;
             component.EffectiveDistance = EffectiveDistance;
             component.MaxPriorityByDistance = MaxPriorityByDistance;
+            component.HoldDistance = HoldDistance;
         }
     }
 }

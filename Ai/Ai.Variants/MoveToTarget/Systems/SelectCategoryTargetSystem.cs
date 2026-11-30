@@ -20,6 +20,8 @@ namespace UniGame.Ecs.Proto.GameAi.MoveToTarget.Systems
     /// <summary>
     /// Ищет врагов нужных категорий в поле зрения агента и добавляет лучшую цель в список целей движения.
     /// Ближние цели важнее дальних. Занятую цель (TargetCrowdedComponent) берёт, только если свободных нет.
+    /// Новую цель юнит берёт, только если она ближе прежней больше чем на HoldDistance. Иначе идёт к прежней,
+    /// даже если та стала занятой. Без этого в толпе цель меняется каждый кадр, и юнит теряет место у врага.
     /// </summary>
 #if ENABLE_IL2CPP
     using Unity.IL2CPP.CompilerServices;
@@ -83,6 +85,15 @@ namespace UniGame.Ecs.Proto.GameAi.MoveToTarget.Systems
                 var crowdedPosition = position;
 
                 var sqrEffectiveDistance = plannerComponent.EffectiveDistance * plannerComponent.EffectiveDistance;
+
+                var held = TargetSelectionData.EmptyResult;
+                var hasHeld = plannerComponent.HoldDistance > 0f
+                    && _moveToTargetAspect.Hold.Has(entity)
+                    && _moveToTargetAspect.Hold.Get(entity).Target.Unpack(_world, out held);
+                var heldFound = false;
+                var heldPriority = 0f;
+                var heldDistance = 0f;
+                var heldPosition = position;
                 
                 foreach (var category in plannerComponent.FilterData)
                 {
@@ -113,6 +124,15 @@ namespace UniGame.Ecs.Proto.GameAi.MoveToTarget.Systems
                         
                         priority += distancePriority;
 
+                        // Прежнюю цель запоминаем, даже если она занята. В толпе отметка занятости то появляется, то пропадает, из-за неё одной цель не меняем
+                        if (hasHeld && selectionEntity.Equals(held))
+                        {
+                            heldFound = true;
+                            heldPriority = priority;
+                            heldDistance = distance;
+                            heldPosition = selectionPosition;
+                        }
+
                         // Занятую цель держим про запас. Она нужна, только если свободных нет
                         if (IsCrowdedFor(entity, selectionEntity))
                         {
@@ -142,8 +162,25 @@ namespace UniGame.Ecs.Proto.GameAi.MoveToTarget.Systems
                     targetPosition = crowdedPosition;
                 }
 
+                // Новая цель ближе прежней меньше чем на HoldDistance. Остаёмся с прежней
+                if (heldFound && !targetEntity.Equals(held)
+                    && math.sqrt(heldDistance) <= math.sqrt(distanceToTarget) + plannerComponent.HoldDistance)
+                {
+                    distanceToTarget = heldDistance;
+                    targetPriority = heldPriority;
+                    targetEntity = held;
+                    targetPosition = heldPosition;
+                }
+
                 if (targetEntity.Equals(TargetSelectionData.EmptyResult))
+                {
+                    if (_moveToTargetAspect.Hold.Has(entity))
+                        _moveToTargetAspect.Hold.Del(entity);
                     continue;
+                }
+
+                ref var hold = ref _moveToTargetAspect.Hold.GetOrAdd(entity);
+                hold.Target = targetEntity.PackEntity(_world);
 
                 ref var abilityRadiusComponent = ref _moveToTargetAspect.Radius.Get(ability);
                 var radius = abilityRadiusComponent.Value;
