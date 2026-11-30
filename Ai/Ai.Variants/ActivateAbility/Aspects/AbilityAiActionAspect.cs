@@ -33,6 +33,7 @@
         public ProtoPool<AbilityAiActionTargetComponent> AiTarget;
         public ProtoPool<AbilityByDefaultComponent> DefaultAbility;
         public ProtoPool<AbilityByRangeComponent> ByRangeAbility;
+        public ProtoPool<AbilityActivationHeldComponent> ActivationHeld;
         
         //request
         public ProtoPool<ApplyAbilityBySlotSelfRequest> ApplyAbilityFromSlot;
