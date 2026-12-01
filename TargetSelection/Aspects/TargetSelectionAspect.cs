@@ -26,6 +26,7 @@
         public ProtoPool<KDTreeDataComponent> KDData;
         public ProtoPool<DisabledComponent> Disabled;
         public ProtoPool<TargetHiddenComponent> Hidden;
+        public ProtoPool<TargetAnchorComponent> Anchor;
         
         public ProtoPool<RadiusComponent> Radius;
         public ProtoPool<RelationshipIdComponent> Relationship;

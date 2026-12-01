@@ -7,6 +7,7 @@
     using UniGame.Ecs.Proto.Characteristics.Radius.Component;
     using Leopotam.EcsProto;
     using UniGame.Ecs.Proto.GameAi.MoveToTarget.Components;
+    using UniGame.Ecs.Proto.TargetSelection.Components;
     using UniGame.Ecs.Proto.GameLayers.Category.Components;
     using UniGame.LeoEcs.Bootstrap;
     

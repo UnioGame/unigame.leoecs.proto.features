@@ -1,10 +1,10 @@
-﻿namespace UniGame.Ecs.Proto.GameAi.MoveToTarget.Components
+﻿namespace UniGame.Ecs.Proto.TargetSelection.Components
 {
     using System;
     using Unity.Mathematics;
 
     /// <summary>
-    /// Точка, которую юнит охраняет, например его пост. Когда ИИ выбирает, к кому идти, он считает
+    /// Точка, которую юнит охраняет, например его пост. Кто выбирает юниту цель, может считать
     /// близость целей от этой точки, а не от самого юнита. Так из двух врагов юнит пойдёт к тому,
     /// кто ближе к его посту. Без компонента близость считается от юнита.
     /// </summary>
