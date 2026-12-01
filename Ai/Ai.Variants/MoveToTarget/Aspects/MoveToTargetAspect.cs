@@ -36,6 +36,7 @@
         public ProtoPool<MoveTargetHoldComponent> Hold;
         public ProtoPool<TargetCrowdedComponent> Crowded;
         public ProtoPool<TargetReservedComponent> Reserved;
+        public ProtoPool<TargetDeniedComponent> Denied;
         public ProtoPool<CategoryIdComponent> CategoryId;
         public ProtoPool<LayerIdComponent> Layer;
         public ProtoPool<RadiusComponent> Radius;

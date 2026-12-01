@@ -203,6 +203,13 @@ namespace UniGame.Ecs.Proto.GameAi.ActivateAbility
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private bool IsCrowdedFor(ProtoEntity entity, ProtoEntity target)
         {
+            if (_targetAspect.Denied.Has(entity))
+            {
+                ref var denied = ref _targetAspect.Denied.Get(entity);
+                if (denied.Target.Unpack(_world, out var deniedTarget) && deniedTarget.Equals(target))
+                    return true;
+            }
+
             if (!_targetAspect.Crowded.Has(target))
                 return false;
 

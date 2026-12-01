@@ -28,6 +28,7 @@
         public ProtoPool<TargetHiddenComponent> Hidden;
         public ProtoPool<TargetCrowdedComponent> Crowded;
         public ProtoPool<TargetReservedComponent> Reserved;
+        public ProtoPool<TargetDeniedComponent> Denied;
         public ProtoPool<LayerIdComponent> LayerId;
         public ProtoPool<EntityAvatarComponent> Avatar;
         public ProtoPool<AbilityAiActionTargetComponent> AiTarget;

@@ -21,6 +21,7 @@ namespace UniGame.Ecs.Proto.GameAi.MoveToTarget.Systems
     /// <summary>
     /// Ищет врагов нужных категорий в поле зрения агента и добавляет лучшую цель в список целей движения.
     /// Ближние цели важнее дальних. Занятую цель (TargetCrowdedComponent) берёт, только если свободных нет.
+    /// Цель из TargetDeniedComponent юнита для него тоже занята.
     /// Новую цель юнит берёт, только если она ближе прежней больше чем на HoldDistance. Иначе идёт к прежней.
     /// Без этого в толпе цель меняется каждый кадр, и юнит теряет место у врага.
     /// Прежнюю цель без места для юнита он держит не дольше HoldCrowdedTime. Отметка «мест нет» то ставится,
@@ -228,6 +229,13 @@ namespace UniGame.Ecs.Proto.GameAi.MoveToTarget.Systems
 
         private bool IsCrowdedFor(ProtoEntity entity, ProtoEntity target)
         {
+            if (_moveToTargetAspect.Denied.Has(entity))
+            {
+                ref var denied = ref _moveToTargetAspect.Denied.Get(entity);
+                if (denied.Target.Unpack(_world, out var deniedTarget) && deniedTarget.Equals(target))
+                    return true;
+            }
+
             if (!_moveToTargetAspect.Crowded.Has(target))
                 return false;
 
