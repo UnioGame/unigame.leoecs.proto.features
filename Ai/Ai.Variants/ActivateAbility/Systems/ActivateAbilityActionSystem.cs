@@ -7,7 +7,6 @@
     using UniGame.Ecs.Proto.Ability.Aspects;
     using UniGame.Ecs.Proto.AI.Abstract;
     using UniGame.Ecs.Proto.AI.Components;
-    using UniGame.Ecs.Proto.GameAi.ActivateAbility.Components;
     using UniGame.LeoEcs.Bootstrap.Runtime.Attributes;
     using UniGame.LeoEcs.Shared.Extensions;
 
@@ -31,10 +30,9 @@
         
         private AbilityAiActionAspect _aiActionAspect;
 
-        private ProtoItExc _filter= It
+        private ProtoIt _filter= It
             .Chain<AiAgentComponent>()
             .Inc<ActivateAbilityActionComponent>()
-            .Exc<AbilityActivationHeldComponent>()
             .End();
         
         public void Run()

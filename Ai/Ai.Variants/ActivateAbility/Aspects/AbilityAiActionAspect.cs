@@ -26,15 +26,11 @@
         public ProtoPool<AbilityActionActiveTargetComponent> ActiveTarget;
         public ProtoPool<PrepareToDeathComponent> PrepareToDeath;
         public ProtoPool<TargetHiddenComponent> Hidden;
-        public ProtoPool<TargetCrowdedComponent> Crowded;
-        public ProtoPool<TargetReservedComponent> Reserved;
-        public ProtoPool<TargetDeniedComponent> Denied;
         public ProtoPool<LayerIdComponent> LayerId;
         public ProtoPool<EntityAvatarComponent> Avatar;
         public ProtoPool<AbilityAiActionTargetComponent> AiTarget;
         public ProtoPool<AbilityByDefaultComponent> DefaultAbility;
         public ProtoPool<AbilityByRangeComponent> ByRangeAbility;
-        public ProtoPool<AbilityActivationHeldComponent> ActivationHeld;
         
         //request
         public ProtoPool<ApplyAbilityBySlotSelfRequest> ApplyAbilityFromSlot;

@@ -8,7 +8,6 @@
     using Leopotam.EcsProto;
     using UniGame.Ecs.Proto.GameAi.MoveToTarget.Components;
     using UniGame.Ecs.Proto.GameLayers.Category.Components;
-    using UniGame.Ecs.Proto.TargetSelection.Components;
     using UniGame.LeoEcs.Bootstrap;
     
 #if ENABLE_IL2CPP
@@ -33,10 +32,6 @@
         public ProtoPool<MoveToTargetActionComponent> ToTargetAction;
         public ProtoPool<MoveToTargetPlannerComponent> ToTargetPlanner;
         public ProtoPool<TargetAnchorComponent> Anchor;
-        public ProtoPool<MoveTargetHoldComponent> Hold;
-        public ProtoPool<TargetCrowdedComponent> Crowded;
-        public ProtoPool<TargetReservedComponent> Reserved;
-        public ProtoPool<TargetDeniedComponent> Denied;
         public ProtoPool<CategoryIdComponent> CategoryId;
         public ProtoPool<LayerIdComponent> Layer;
         public ProtoPool<RadiusComponent> Radius;
