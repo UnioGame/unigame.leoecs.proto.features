@@ -78,7 +78,14 @@
                 var projectileAssetGuid = projectileAbilityComponent.assetGuid;
                 var lifetime = projectileAbilityComponent.duration;
 
-                var projectileEntity = _gameSpawnAspect.Spawn(default, projectileAssetGuid, projectileSpawnPosition);
+                // Префаб снаряда держит способность, а не сам снаряд. Иначе каждый снаряд грузил бы префаб заново
+                // и отпускал его через duration, а снаряд, умерший раньше загрузки, так и не появился бы
+                var resourceLifeTime = abilityContextComponent.abilityEntity.Unpack(_world, out var abilityEntity)
+                    ? _ownershipAspect.LifeTime.GetOrAdd(abilityEntity).LifeTime
+                    : null;
+
+                var projectileEntity = _gameSpawnAspect.Spawn(default, projectileAssetGuid, projectileSpawnPosition,
+                    resourceLifeTime: resourceLifeTime);
                 _projectileAbilityAspect.Projectile.Add(projectileEntity);
 
                 ref var cooldownComponent = ref _timerAspect.Cooldown.Add(projectileEntity);

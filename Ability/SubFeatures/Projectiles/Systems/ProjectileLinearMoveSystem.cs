@@ -10,6 +10,7 @@
     using Leopotam.EcsProto.QoL;
     using UniGame.LeoEcs.Bootstrap.Runtime.Attributes;
     using UniGame.LeoEcs.Shared.Extensions;
+    using UnityEngine;
 
     /// <summary>
     /// Двигает снаряд по прямой с его скоростью.
@@ -52,6 +53,9 @@
 
                 var newPosition = transform.position + velocity * GameTime.DeltaTime;
                 transform.position = newPosition;
+                // Снаряд смотрит по ходу полёта, иначе стрела летит боком
+                if (velocity.sqrMagnitude > 1e-6f)
+                    transform.rotation = Quaternion.LookRotation(velocity);
             }
         }
     }
