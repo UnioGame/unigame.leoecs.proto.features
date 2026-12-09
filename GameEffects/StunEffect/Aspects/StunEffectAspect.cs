@@ -8,6 +8,6 @@
     [Serializable]
     public sealed class StunEffectAspect : EcsAspect
     {
-        public ProtoPool<StunEffectComponent> ShieldEffect;
+        public ProtoPool<StunEffectComponent> StunEffect;
     }
 }

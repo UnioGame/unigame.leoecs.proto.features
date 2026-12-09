@@ -78,18 +78,37 @@
                 var size = avatarComponent.Bounds.Radius * 2.0f;
                 var packedEntity = _world.PackEntity(entity);
 
-                if (viewDataComponent.View != null &&
-                    viewDataComponent.View.RuntimeKeyIsValid())
+                if (viewDataComponent.View == null ||
+                    !viewDataComponent.View.RuntimeKeyIsValid())
+                    continue;
+
+                // Мгновенный эффект умирает раньше, чем догрузится визуал. Визуалу в мире точку и хозяина
+                // запоминаем сейчас, а эффект помечаем показанным, чтобы повторное применение не дало второй
+                if (viewDataComponent.InWorld)
                 {
-                    CreateEffectView(packedEntity,viewDataComponent.View,
-                            effectViewDuration, size)
+                    if (!_effectAspect.Parent.Has(entity) || _effectAspect.Parent.Get(entity).Value == null)
+                        continue;
+
+                    _effectAspect.ShowComplete.GetOrAddComponent(entity);
+                    CreateEffectView(packedEntity, viewDataComponent.View, effectViewDuration, size,
+                            true, _effectAspect.Parent.Get(entity).Value.position, effect.Source)
                         .Forget();
+                    continue;
                 }
+
+                CreateEffectView(packedEntity, viewDataComponent.View, effectViewDuration, size,
+                        false, default, default)
+                    .Forget();
             }
             
             for (var i = 0; i < _counter; i++)
             {
                 ref var effectViewResult = ref _effectViewResults[i];
+                if (effectViewResult.InWorld)
+                {
+                    SpawnInWorld(ref effectViewResult);
+                    continue;
+                }
 
                 ref var sourceEntity = ref effectViewResult.Source;
                 if(!sourceEntity.Unpack(_world,out var entity)) continue;
@@ -112,7 +131,11 @@
                 targetPackEntity.AddChild(effectEntity, _world);
                 
                 var size = effectViewResult.Size <= 0 ? 1 : effectViewResult.Size;
-                var deathTime = Time.time + effectViewResult.Duration;
+                var untilEffectEnds = viewDataComponent.LifeTime < 0.0f;
+                // Эффект без срока держит свой визуал, пока его не снимут
+                var deathTime = untilEffectEnds && effectViewResult.Duration < 0.0f
+                    ? float.MaxValue
+                    : Time.time + effectViewResult.Duration;
                 
                 var viewInstance = effectViewResult.View.Spawn(parentTransform);
                 viewInstance.transform.localScale = new Vector3(size, size, size);
@@ -122,13 +145,38 @@
                 ref var effectView = ref _effectViewAspect.View.Add(effectEntity);
                 effectView.ViewInstance = viewInstance;
                 effectView.DeadTime = deathTime;
+                effectView.Effect = sourceEntity;
+                effectView.UntilEffectEnds = untilEffectEnds;
             }
 
             _counter = 0;
         }
 
+        // Визуал в мире стоит в запомненной точке, не цепляется к цели и не меряется по ней.
+        // Хозяин у него источник эффекта, а если источника уже нет, визуал уберёт только срок жизни
+        private void SpawnInWorld(ref EffectViewResult result)
+        {
+            if (result.View == null)
+                return;
+
+            var viewEntity = _world.NewEntity();
+            if (result.Owner.Unpack(_world, out _))
+                result.Owner.AddChild(viewEntity, _world);
+
+            var untilEffectEnds = result.Duration < 0.0f;
+            var viewInstance = result.View.Spawn(result.Position);
+            viewInstance.SetActive(true);
+
+            ref var effectView = ref _effectViewAspect.View.Add(viewEntity);
+            effectView.ViewInstance = viewInstance;
+            effectView.DeadTime = untilEffectEnds ? float.MaxValue : Time.time + result.Duration;
+            effectView.Effect = result.Source;
+            effectView.UntilEffectEnds = untilEffectEnds;
+        }
+
         private async UniTask CreateEffectView(ProtoPackedEntity source,
-            AssetReferenceGameObject view,float duration, float size)
+            AssetReferenceGameObject view, float duration, float size,
+            bool inWorld, Vector3 position, ProtoPackedEntity owner)
         {
             var viewSource = await view.LoadAssetTaskAsync(_lifeTime);
             
@@ -138,6 +186,9 @@
                 Size = size,
                 Duration = duration,
                 View = viewSource,
+                InWorld = inWorld,
+                Position = position,
+                Owner = owner,
             };
                     
             _effectViewResults[_counter] = effectViewResult;
@@ -153,5 +204,8 @@
         public GameObject View;
         public float Duration;
         public float Size;
+        public bool InWorld;
+        public Vector3 Position;
+        public ProtoPackedEntity Owner;
     }
 }

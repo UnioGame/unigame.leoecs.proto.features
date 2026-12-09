@@ -24,5 +24,7 @@
         public bool UseEffectRoot;
         public EffectRootId EffectRoot;
         public bool AttachToSource;
+        // Визуал стоит в мире в точке цели и принадлежит источнику
+        public bool InWorld;
     }
 }

@@ -16,5 +16,8 @@
     public struct HealingEffectComponent
     {
         public float Value;
+
+        // Доля наибольшего здоровья цели сверх Value
+        public float MaxHealthShare;
     }
 }

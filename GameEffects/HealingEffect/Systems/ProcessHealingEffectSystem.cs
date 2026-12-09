@@ -41,17 +41,23 @@
                 ref var effectComponent = ref _effectAspect.Effect.Get(effectEntity);
                 ref var healingEffectComponent = ref _healingEffectAspect.HealingEffect.Get(effectEntity);
 
+                var value = healingEffectComponent.Value;
+                if (healingEffectComponent.MaxHealthShare > 0f &&
+                    effectComponent.Destination.Unpack(_world, out var destination) &&
+                    _healthAspect.Value.Has(destination))
+                    value += _healthAspect.Value.Get(destination).MaxValue * healingEffectComponent.MaxHealthShare;
+
                 var healthRequestEntity = _world.NewEntity();
                 ref var healthRequest = ref _healthAspect.ChangeBase.Add(healthRequestEntity);
                 healthRequest.Source = effectComponent.Source;
                 healthRequest.Target = effectComponent.Destination;
-                healthRequest.Value = healingEffectComponent.Value;
+                healthRequest.Value = value;
 
                 var madeHealEntity = _world.NewEntity();
                 ref var madeHealEvent = ref _healingEffectAspect.Made.Add(madeHealEntity);
                 madeHealEvent.Source = effectComponent.Source;
                 madeHealEvent.Destination = effectComponent.Destination;
-                madeHealEvent.Value = healingEffectComponent.Value;
+                madeHealEvent.Value = value;
             }
         }
     }

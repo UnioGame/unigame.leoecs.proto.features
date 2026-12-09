@@ -1,6 +1,7 @@
 ﻿namespace UniGame.Ecs.Proto.Effects.Components
 {
     using System;
+    using Leopotam.EcsProto.QoL;
     using UnityEngine;
 
     /// <summary>
@@ -18,5 +19,11 @@
     {
         public GameObject ViewInstance;
         public float DeadTime;
+
+        // Эффект, который показывает визуал
+        public ProtoPackedEntity Effect;
+
+        // Время жизни визуала не задано отдельно, поэтому он уходит вместе с эффектом, даже если того сняли раньше срока
+        public bool UntilEffectEnds;
     }
 }

@@ -92,6 +92,7 @@
             ecsSystems.Add(new ProcessEffectViewLifeTimeSystem());
             ecsSystems.Add(new ProcessEffectViewPrepareToDeathSystem());
             ecsSystems.Add(new ProcessEffectViewOwnerSystem());
+            ecsSystems.Add(new ProcessEffectViewEffectEndSystem());
 
             ecsSystems.Add(new DestroyEffectViewSystem());
             ecsSystems.Add(new DestroyEffectSystem());

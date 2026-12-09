@@ -32,8 +32,10 @@
 			.Chain<PrepareToDeathComponent>()
 			.End();
 		
+		// Визуал в мире без живого источника хозяина не имеет, его уберёт срок жизни
 		private ProtoIt _viewFilter = It
 			.Chain<EffectViewComponent>()
+			.Inc<OwnerLinkComponent>()
 			.End();
 
 		public void Run()

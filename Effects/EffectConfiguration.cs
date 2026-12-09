@@ -85,6 +85,11 @@
                  "Т.е. тому, на кого наложили эффект. Умрёт цель - умрёт и эффект. Если не истекло время жизни.")]
         public bool attachToSource;
 
+        [Tooltip("Визуал в мире. Появляется в точке цели при наложении эффекта, но не цепляется к ней, " +
+                 "не ходит за ней и не масштабируется по её размеру. Живёт viewLifeTime и принадлежит источнику, " +
+                 "поэтому смерть цели его не убирает, даже если эффект мгновенный. Подходит для вспышек и ударов по месту.")]
+        public bool viewInWorld;
+
         public TargetType TargetType => targetType;
 
         public void ComposeEntity(ProtoWorld world, ProtoEntity effectEntity)
@@ -113,6 +118,7 @@
                 effectViewComponent.LifeTime = viewLifeTime;
                 effectViewComponent.ViewInstanceType = viewInstanceType;
                 effectViewComponent.AttachToSource = attachToSource;
+                effectViewComponent.InWorld = viewInWorld;
                 effectViewComponent.UseEffectRoot = spawnAtRoot;
                 effectViewComponent.EffectRoot = effectRoot;
             }
