@@ -4,6 +4,7 @@
     using Characteristics.Base.Components;
     using Characteristics.Health.Aspects;
     using Characteristics.Health.Components;
+    using Core.Death.Components;
     using Game.Ecs.Core.Components;
     using Game.Ecs.Core.Death.Components;
     using UniGame.Proto.Ownership;
@@ -14,6 +15,7 @@
 
     /// <summary>
     /// Здоровье упало до нуля — сущность начинает умирать (PrepareToDeath).
+    /// С отметкой NoDeathByHealthComponent не умирает, ноль здоровья разбирает игра.
     /// </summary>
 #if ENABLE_IL2CPP
     using Unity.IL2CPP.CompilerServices;
@@ -36,6 +38,7 @@
             .Inc<HealthComponent>()
             .Exc<KillSelfRequest>()
             .Exc<PrepareToDeathComponent>()
+            .Exc<NoDeathByHealthComponent>()
             .End();
         
         public void Run()
