@@ -42,11 +42,17 @@
             {
                 ref var request = ref _abilityOwnerAspect.EquipConfiguration.Get(abilityEntity);
 
-                if (request.Configuration == null ||
-                    !request.Owner.Unpack(_world, out var ownerEntity) ||
-                    !_abilityOwnerAspect.AbilityMap.Has(ownerEntity))
+                // Владелец умер раньше, чем дошла очередь, например уровень перезапустили в кадр его появления.
+                // Это не ошибка, запрос просто снимаем
+                if (!request.Owner.Unpack(_world, out var ownerEntity))
                 {
-                    GameLog.LogError("[Ability] Cannot equip ability: no configuration, owner is dead or has no AbilityMapComponent.");
+                    _world.DelEntity(abilityEntity);
+                    continue;
+                }
+
+                if (request.Configuration == null || !_abilityOwnerAspect.AbilityMap.Has(ownerEntity))
+                {
+                    GameLog.LogError("[Ability] Cannot equip ability: no configuration or owner has no AbilityMapComponent.");
                     _world.DelEntity(abilityEntity);
                     continue;
                 }
