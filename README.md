@@ -1,6 +1,7 @@
 # Ecs Proto Features
 
 - [Game Actions](#game-actions)
+- [Способности, эффекты и теги (гайд на русском)](AbilitySystem.md)
 
 
 # Game Actions
