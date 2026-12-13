@@ -41,6 +41,8 @@
             ecsSystems.AddSystem(new CreateCharacteristicValueSystem<TCharacteristic>());
             
             ecsSystems.AddSystem(new AddCharacteristicModificationSystem<TCharacteristic>());
+            // Запрос живёт один проход. Без удаления счётчик модификации рос бы каждый кадр
+            ecsSystems.DelHere<AddModificationRequest<TCharacteristic>>();
             ecsSystems.DelHere<CreateModificationRequest<TCharacteristic>>();
             
             ecsSystems.AddSystem(new ResetTargetCharacteristicSystem<TCharacteristic>());

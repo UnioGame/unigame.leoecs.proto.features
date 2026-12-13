@@ -36,15 +36,13 @@
         
         private CharacteristicsAspect _characteristicsAspect;
         private ModificationsAspect _modificationsAspect;
-        
-        private ProtoPool<RemoveModificationRequest> _removeRequestPool;
-        private ProtoPool<RecalculateCharacteristicSelfRequest> _recalculateCharacteristicPool;
 
         public void Run()
         {
             foreach (var removeRequestEntity in _removeRequestFilter)
             {
-                ref var requestComponent = ref _removeRequestPool.Get(removeRequestEntity);
+                // Пулы только из аспектов. Голое поле пула ECSDI не заполняет, и первое снятие падало
+                ref var requestComponent = ref _characteristicsAspect.RemoveModification.Get(removeRequestEntity);
                 
                 if(!requestComponent.Source.Unpack(_world,out var modificationSourceEntity))
                     continue;
@@ -71,12 +69,21 @@
                     if(!targetCharacteristic.Equals(characteristicEntity)) continue;
                     
                     ref var modificationComponent = ref _modificationsAspect.Modification.Get(modificationEntity);
+                    var maxLimit = _modificationsAspect.ModificationMaxLimit.Has(modificationEntity);
+                    if (requestComponent.MatchModification &&
+                        !requestComponent.Modification.IsSame(ref modificationComponent, maxLimit))
+                        continue;
+
                     modificationComponent.Counter -= 1;
                     
                     if (modificationComponent.Counter <= 0)
                         _world.DelEntity(modificationEntity);
 
-                    _recalculateCharacteristicPool.GetOrAddComponent(characteristicEntity);
+                    _characteristicsAspect.Recalculate.GetOrAddComponent(characteristicEntity);
+
+                    // Снимается одна модификация. Без значения запрос снимает все модификации источника, как раньше
+                    if (requestComponent.MatchModification)
+                        break;
                 }
             }
         }

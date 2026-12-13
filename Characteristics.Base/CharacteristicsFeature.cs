@@ -77,6 +77,8 @@ namespace UniGame.Ecs.Proto.Characteristics.Base
             ecsSystems.Add(new RemoveModificationSystem());
             ecsSystems.Add(new AddModificationSystem());
             ecsSystems.Add(new CreateModificationSystem());
+            // Запрос создания живёт один проход. Без удаления модификация создавалась бы заново каждый кадр
+            ecsSystems.DelHere<CreateModificationRequest>();
             
             //recalculate PercentModificationsValueComponent by modifications
             ecsSystems.Add(new RecalculatePercentValueSystem());

@@ -65,11 +65,14 @@
                     if (!sourceComponent.Value.Unpack(_world, out var sourceEntity)) continue;
                     
                     if(!sourceEntity.Equals(targetSourceEntity)) continue;
-                    
+
+                    // У одного источника бывают разные модификации одной характеристики. Складываются только одинаковые
+                    ref var modificationComponent = ref _modificationsAspect.Modification.Get(modificationEntity);
+                    var maxLimit = _modificationsAspect.ModificationMaxLimit.Has(modificationEntity);
+                    if (!requestComponent.Modification.IsSame(ref modificationComponent, maxLimit)) continue;
+
                     foundedCharacteristicEntity = characteristicEntity;
 
-                    ref var modificationComponent = ref _modificationsAspect.Modification.Get(modificationEntity);
-                    
                     if (!modificationComponent.AllowedSummation) break;
 
                     modificationComponent.Counter++;
@@ -80,7 +83,7 @@
                     break;
                 }
                 
-                if ((int)foundedCharacteristicEntity > 0) continue;
+                if ((int)foundedCharacteristicEntity >= 0) continue;
 
                 var createEntity = _world.NewEntity();
                 ref var createComponent = ref _modificationsAspect.CreateModification.Add(createEntity);

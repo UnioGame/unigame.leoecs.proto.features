@@ -60,6 +60,8 @@
                 
                 removeRequestComponent.Source = requestComponent.Source;
                 removeRequestComponent.Characteristic = linkComponent.Value;
+                removeRequestComponent.MatchModification = requestComponent.MatchModification;
+                removeRequestComponent.Modification = requestComponent.Modification;
             }
         }
     }

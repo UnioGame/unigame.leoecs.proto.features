@@ -21,5 +21,8 @@
     {
         public ProtoPackedEntity Source;
         public ProtoPackedEntity Characteristic;
+        // Снять только такую модификацию источника. Иначе снимаются все его модификации характеристики
+        public bool MatchModification;
+        public Modification Modification;
     }
 }
