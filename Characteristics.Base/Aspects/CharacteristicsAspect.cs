@@ -36,6 +36,7 @@
         public ProtoPool<MaxValueComponent> MaxValue;
         public ProtoPool<PercentModificationsValueComponent> PercentValue;
         public ProtoPool<MaxLimitModificationsValueComponent> MaxLimitValue;
+        public ProtoPool<KeepShareOnMaxChangeComponent> KeepShare;
         
         //requests
         public ProtoPool<ResetCharacteristicMaxLimitSelfRequest> ResetMaxLimit;

@@ -36,10 +36,12 @@
             .Inc<PercentModificationsValueComponent>()
             .End();
         
-        private ProtoIt _percentModificationsFilter = It
+        // Процентная модификация предела меняет только предел, значение она не умножает
+        private ProtoItExc _percentModificationsFilter = It
             .Chain<ModificationComponent>()
             .Inc<ModificationPercentComponent>()
             .Inc<CharacteristicLinkComponent>()
+            .Exc<ModificationMaxLimitComponent>()
             .End();
 
         public void Run()

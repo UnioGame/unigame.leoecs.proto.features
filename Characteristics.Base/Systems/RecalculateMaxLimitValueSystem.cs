@@ -23,6 +23,8 @@
     [ECSDI]
     public class RecalculateMaxLimitValueSystem : IProtoRunSystem
     {
+        private const float HundredPercent = 100.0f;
+
         private ProtoWorld _world;
         private CharacteristicsAspect _characteristicsAspect;
         private ModificationsAspect _modificationsAspect;
@@ -33,6 +35,7 @@
             .Inc<CharacteristicBaseValueComponent>()
             .Inc<MaxLimitModificationsValueComponent>()
             .Inc<MaxValueComponent>()
+            .Inc<CharacteristicDefaultValueComponent>()
             .End();
         
         private ProtoIt _maxLimitFilter= It
@@ -49,6 +52,7 @@
                     .MaxLimitModificationValue
                     .Get(characteristicEntity);
 
+                var defaultMax = _characteristicsAspect.DefaultValue.Get(characteristicEntity).MaxValue;
                 var maxValue = 0f;
 
                 foreach (var modificationEntity in _maxLimitFilter)
@@ -59,7 +63,11 @@
                     if(!characteristicEntity.Equals(characteristicValue)) continue;
                     
                     ref var modificationComponent = ref _modificationsAspect.Modification.Get(modificationEntity);
-                    maxValue += modificationComponent.Counter * modificationComponent.BaseValue;
+                    // Процент предела считается от исходного предела, 40 даёт +40%
+                    var value = modificationComponent.IsPercent
+                        ? defaultMax * modificationComponent.BaseValue / HundredPercent
+                        : modificationComponent.BaseValue;
+                    maxValue += modificationComponent.Counter * value;
                 }
                 
                 maxLimitValueComponent.Value = maxValue;

@@ -60,6 +60,16 @@
                 var maxValue = defaultValueComponent.MaxValue + maxLimitValueComponent.Value;
                 maxComponent.Value = maxValue;
                 
+                // Предел сменился, база сохраняет прежнюю долю предела
+                if (_characteristicsAspect.KeepShare.Has(characteristicEntity) && previousMaxLimit > 0f &&
+                    !Mathf.Approximately(previousMaxLimit, maxValue))
+                {
+                    ref var baseValueComponent = ref _characteristicsAspect.BaseValue.Get(characteristicEntity);
+                    var delta = baseValueComponent.Value * (maxValue / previousMaxLimit - 1f);
+                    baseValueComponent.Value += delta;
+                    baseModificationsValueComponent.Value += delta;
+                }
+                
                 var newValue = baseModificationsValueComponent.Value;
                 newValue *= percentValueComponent.Value / HundredPercent;
                 newValue = Mathf.Clamp(newValue, minComponent.Value,maxComponent.Value);
