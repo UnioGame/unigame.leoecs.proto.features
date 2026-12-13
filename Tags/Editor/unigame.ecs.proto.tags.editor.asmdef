@@ -1,0 +1,26 @@
+{
+    "name": "unigame.ecs.proto.tags.editor",
+    "rootNamespace": "",
+    "references": [
+        "GUID:db5102743e334a3f8890577534869011"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "LEO_ECS_PROTO_ENABLED"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.leopotam.proto",
+            "expression": "2023.0.0",
+            "define": "LEO_ECS_PROTO_ENABLED"
+        }
+    ],
+    "noEngineReferences": false
+}

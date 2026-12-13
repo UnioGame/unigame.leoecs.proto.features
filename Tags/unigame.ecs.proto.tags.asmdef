@@ -1,0 +1,26 @@
+{
+    "name": "unigame.ecs.proto.tags",
+    "rootNamespace": "",
+    "references": [
+        "GUID:b9e4029c2cdc84f7d82433cf8a1d0e69",
+        "GUID:bd4ea46f2fdce47f0a34f0df46c013f5",
+        "GUID:209749b816e76d241a52eb0770dbdcb5"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "LEO_ECS_PROTO_ENABLED"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.leopotam.proto",
+            "expression": "2023.0.0",
+            "define": "LEO_ECS_PROTO_ENABLED"
+        }
+    ],
+    "noEngineReferences": false
+}
