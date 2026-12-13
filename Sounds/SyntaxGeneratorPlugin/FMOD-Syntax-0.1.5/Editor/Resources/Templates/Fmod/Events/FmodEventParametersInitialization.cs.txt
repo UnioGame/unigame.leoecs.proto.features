@@ -1,7 +1,0 @@
-protected override void InitializeParameters()
-{
-    base.InitializeParameters();
-
-    ##EventParametersInitialization##
-}
-

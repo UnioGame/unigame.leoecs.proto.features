@@ -1,3 +1,0 @@
-##ParameterEnum##
-public static readonly ##ParameterType## ##ParameterName## = new ##ParameterType##(new PARAMETER_ID { data1 = ##ID1##, data2 = ##ID2## }, true);
-
