@@ -23,6 +23,8 @@
     using Leopotam.EcsProto;
     using Leopotam.EcsProto.QoL;
     using Tools;
+    using UniGame.Ecs.Proto.Tags.Aspects;
+    using UniGame.Ecs.Proto.Tags.Data;
     using UniGame.LeoEcs.Shared.Components;
     using LeoEcs.Bootstrap;
     using UniGame.LeoEcs.Timer.Components;
@@ -36,6 +38,9 @@
         
         [FormerlySerializedAs("LifeTimeAspect")]
         public OwnershipAspect ownershipAspect;
+
+        // Теги владельца, с ними сверяются запреты запуска способности
+        public TagsAspect TagsAspect;
         
         public ProtoWorld World;
         
@@ -76,6 +81,7 @@
         public ProtoPool<EntityAvatarComponent> Avatar;
         public ProtoPool<AbilityMapComponent> AbilityMap;
         public ProtoPool<AbilityTargetsComponent> Targets;
+        public ProtoPool<AbilityTagsComponent> AbilityTags;
         
         
         //step "owner dies" (kamikaze abilities)
@@ -138,10 +144,10 @@
             .Inc<OwnerLinkComponent>()
             .End();
         
+        // Идёт, пока играет таймлайн. Готовность (Active) кулдаун снимает на всё это время
         public ProtoIt AbilityInUseFilter = It
             .Chain<AbilityIdComponent>()
             .Inc<AbilityUsingComponent>()
-            .Inc<ActiveAbilityComponent>()
             .Inc<OwnerLinkComponent>()
             .End();
 
@@ -168,6 +174,10 @@
             
             slotComponent.SlotType = buildData.Slot;
             abilityIdComponent.AbilityId = buildData.AbilityId;
+
+            ref var tagsComponent = ref AbilityTags.GetOrAddComponent(abilityEntity);
+            tagsComponent.Tags = abilityConfiguration.abilityTags;
+            tagsComponent.BlockedBy = abilityConfiguration.activationBlockedTags;
 
             foreach (var abilityBehaviour in abilityConfiguration.abilityBehaviours)
                 abilityBehaviour.Compose(World, abilityEntity);
@@ -277,6 +287,55 @@
         [Il2CppSetOption(Option.ArrayBoundsChecks, false)]
         [Il2CppSetOption(Option.DivideByZeroChecks, false)]
 #endif
+        // На владельце есть тег, с которым способность не начинается
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public bool IsActivationBlocked(ProtoEntity ownerEntity, ProtoEntity abilityEntity)
+        {
+            if (!AbilityTags.Has(abilityEntity))
+                return false;
+
+            ref var tags = ref AbilityTags.Get(abilityEntity);
+            return TagsAspect.Get(ownerEntity).HasAny(tags.BlockedBy);
+        }
+
+        // Способность можно начать сейчас. Готова, кулдаун прошёл, теги владельца её не запрещают
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public bool IsAbilityReady(ProtoEntity ownerEntity, ProtoEntity abilityEntity)
+        {
+            return Active.Has(abilityEntity)
+                   && IsAbilityCooldownPassed(abilityEntity)
+                   && !IsActivationBlocked(ownerEntity, abilityEntity);
+        }
+
+        // Первая способность владельца, у которой есть все теги из tags. Пустой набор не находит ничего,
+        // иначе он совпал бы с любой способностью. Теги внутри владельца считаются уникальными,
+        // при двух подходящих какая из них найдётся, не определено.
+        public bool TryGetAbilityByTags(ProtoEntity ownerEntity, TagId tags, out ProtoEntity abilityEntity)
+        {
+            abilityEntity = _invalidEntity;
+            if (tags.IsEmpty || !AbilityMap.Has(ownerEntity))
+                return false;
+
+            ref var map = ref AbilityMap.Get(ownerEntity);
+            if (!map.Abilities.IsCreated)
+                return false;
+
+            foreach (var packed in map.Abilities)
+            {
+                if (!packed.Unpack(World, out var ability) || !AbilityTags.Has(ability))
+                    continue;
+
+                ref var abilityTags = ref AbilityTags.Get(ability);
+                if (!abilityTags.Tags.HasAll(tags))
+                    continue;
+
+                abilityEntity = ability;
+                return true;
+            }
+
+            return false;
+        }
+
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool IsAbilityCooldownPassed(ProtoEntity abilityEntity)
         {
@@ -455,6 +514,16 @@
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void ActivateAbility(ProtoEntity entity, ProtoEntity abilityEntity)
         {
+            // Без цели способность идёт без целей. Цели прошлого применения остались бы на владельце и ушли бы в каст
+            if (Targets.Has(entity))
+                Targets.Get(entity).Count = 0;
+
+            PutInHandAndApply(entity, abilityEntity);
+        }
+
+        // Кладёт способность в руку и просит применить. Цели владельца уже стоят
+        private void PutInHandAndApply(ProtoEntity entity, ProtoEntity abilityEntity)
+        {
             var packedAbilityEntity = World.PackEntity(abilityEntity);
             ref var setInHand = ref SetInHandAbilitySelfRequest.GetOrAddComponent(entity);
             setInHand.Value = packedAbilityEntity;
@@ -475,7 +544,7 @@
         public void ActivateAbility(ProtoEntity entity, ProtoEntity abilityEntity, ProtoPackedEntity target)
         {
             SetTarget(entity, target);
-            ActivateAbility(entity, abilityEntity);
+            PutInHandAndApply(entity, abilityEntity);
         }
 
         /// <summary>
@@ -493,6 +562,30 @@
             targets.Entities ??= new ProtoPackedEntity[12];
             targets.Entities[0] = target;
             targets.Count = 1;
+        }
+
+        // Добавляет ещё одну цель к целям следующего применения. Первую ставит SetTarget.
+        // Цель, которая уже есть, и цель сверх ёмкости списка не добавляются
+#if ENABLE_IL2CPP
+        [Il2CppSetOption(Option.NullChecks, false)]
+        [Il2CppSetOption(Option.ArrayBoundsChecks, false)]
+        [Il2CppSetOption(Option.DivideByZeroChecks, false)]
+#endif
+        public bool AddTarget(ProtoEntity entity, ProtoPackedEntity target)
+        {
+            ref var targets = ref Targets.GetOrAddComponent(entity);
+            targets.Entities ??= new ProtoPackedEntity[12];
+            if (targets.Count >= targets.Entities.Length)
+                return false;
+
+            for (var i = 0; i < targets.Count; i++)
+            {
+                if (targets.Entities[i].Equals(target))
+                    return false;
+            }
+
+            targets.Entities[targets.Count++] = target;
+            return true;
         }
 
 #if ENABLE_IL2CPP

@@ -9,6 +9,10 @@
     using UnityEngine;
     using UnityEngine.AddressableAssets;
 
+    /// <summary>
+    /// Шаг снаряда. Снаряд летит по прямой к каждой цели применения за duration секунд.
+    /// Это только картинка, урон наносит шаг эффектов.
+    /// </summary>
     [Serializable]
     public sealed class ProjectileBehaviour : TimelineAbilityBehaviour
     {
@@ -17,8 +21,7 @@
         
         public AssetReferenceT<GameObject> projectilePrefab;
         public float duration;
-        public int trajectoryType;
-        
+
         public override void ComposeBehaviour(ProtoWorld world, ProtoEntity abilityEntity, ProtoEntity playableEntity)
         {
             ref var projectileAbilityComponent = ref world.AddComponent<ProjectileAbilityComponent>(playableEntity);
@@ -26,7 +29,6 @@
             projectileAbilityComponent.targetPositionType = (int)targetViewInstance;
             projectileAbilityComponent.assetGuid = projectilePrefab.AssetGUID;
             projectileAbilityComponent.duration = duration;
-            projectileAbilityComponent.trajectoryType = trajectoryType;
         }
     }
 }

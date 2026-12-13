@@ -16,6 +16,7 @@
     /// <summary>
     /// Применяет способность: создаёт её таймлайн с целями, снимает готовность, перезапускает кулдаун и
     /// помечает «используется». Пока таймлайн играет, повторно не применяется.
+    /// С тегом владельца из activationBlockedTags способности не применяется вовсе.
     /// </summary>
 #if ENABLE_IL2CPP
     using Unity.IL2CPP.CompilerServices;
@@ -58,6 +59,10 @@
 
                 ref var ownerLinkComponent = ref _ownershipAspect.OwnerLink.Get(entity);
                 if (!ownerLinkComponent.Value.Unpack(_world, out var ownerEntity))
+                    continue;
+
+                // Теги владельца запрещают эту способность. Запрос снимется, а способность останется готовой
+                if (_abilityAspect.IsActivationBlocked(ownerEntity, entity))
                     continue;
 
                 if (!_timelineAspect.TryCreateTimelineEntity(entity, out var timelineEntity))

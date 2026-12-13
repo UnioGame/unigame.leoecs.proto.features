@@ -21,7 +21,5 @@
         
         public string assetGuid;
         public float duration;
-        
-        public int trajectoryType;
     }
 }

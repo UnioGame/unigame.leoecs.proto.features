@@ -38,6 +38,11 @@
             }
         }
 
+        // Сколько целей у применения. Шаги бьют каждую
+        public int TargetCount() => targets.IsCreated ? targets.Length : 0;
+
+        public ProtoPackedEntity GetTarget(int index) => targets[index];
+
         public ProtoPackedEntity FirstTarget()
         {
             if (targets.Length > 0)

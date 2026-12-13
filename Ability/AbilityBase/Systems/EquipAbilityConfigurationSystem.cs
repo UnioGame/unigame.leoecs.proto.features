@@ -9,6 +9,7 @@
     using Tools;
     using UniCore.Runtime.ProfilerTools;
     using UniGame.LeoEcs.Bootstrap.Runtime.Attributes;
+    using UniGame.Proto.Ownership;
 
     /// <summary>
     /// Выдаёт способность прямо из конфига: собирает её по шагам, кладёт владельцу в слот и делает готовой.
@@ -87,9 +88,10 @@
             {
                 if (map.AbilitySlots.TryGetValue(slot, out var previous))
                 {
+                    // Прежняя умирает вместе с детьми (шаги, каст, характеристики). Просто удалить, значит, оставить их сиротами
                     map.Abilities.Remove(previous);
                     if (previous.Unpack(_world, out var previousEntity))
-                        _world.DelEntity(previousEntity);
+                        previousEntity.Kill(_world);
                 }
 
                 map.AbilitySlots[slot] = packedAbility;

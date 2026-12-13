@@ -9,12 +9,14 @@
     using UniGame.Ecs.Proto.Effects;
     using UniGame.Ecs.Proto.Effects.Aspects;
     using UniGame.Ecs.Proto.Effects.Components;
+    using UniGame.Ecs.Proto.Effects.Data;
     using UniGame.LeoEcs.Bootstrap.Runtime.Attributes;
     using UniGame.LeoEcs.Shared.Extensions;
 
     /// <summary>
-    /// Шаг способности «наложить эффекты»: накладывает эффекты шага на цели способности. Источник —
-    /// владелец способности.
+    /// Шаг способности «наложить эффекты». Накладывает эффекты шага на каждую цель применения, источник
+    /// это владелец способности. Эффекты шага по одной цели это один удар, они делят контекст HitContext.
+    /// У каждой цели свой удар и своя цепь перескоков.
     /// </summary>
 #if ENABLE_IL2CPP
     using Unity.IL2CPP.CompilerServices;
@@ -27,6 +29,9 @@
     [ECSDI]
     public class ApplyAbilityEffectsSystem : IProtoInitSystem, IProtoRunSystem
     {
+        // Сколько перескоков у удара способности. Удар перескока дальше не идёт
+        private const int AbilityHitChain = 1;
+
         private ProtoWorld _world;
         
         private AbilityAspect _abilityAspect;
@@ -54,11 +59,27 @@
                 }
 
                 ref var abilityContextComponent = ref _abilityAspect.AbilityContext.Get(contextEntity);
-                var target = abilityContextComponent.FirstTarget();
                 var source = abilityContextComponent.abilityOwner;
-                
+                var targetCount = abilityContextComponent.TargetCount();
+
                 ref var effectsComponent = ref _effectAspect.EffectsComponent.Get(applyEffectsRequest);
-                effectsComponent.Effects.CreateRequests(_world, source, target);
+
+                // Без целей запросы эффектов всё равно создаются, с пустой целью
+                var count = targetCount > 0 ? targetCount : 1;
+                for (var i = 0; i < count; i++)
+                {
+                    var target = targetCount > 0 ? abilityContextComponent.GetTarget(i) : default;
+
+                    // Удар способности может перескочить один раз
+                    var hit = new HitContext
+                    {
+                        ChainLeft = AbilityHitChain,
+                        Effects = effectsComponent.Effects,
+                        EffectsOwner = _world.PackEntity(applyEffectsRequest),
+                        HasEffectsOwner = true,
+                    };
+                    effectsComponent.Effects.CreateRequests(_world, source, target, hit);
+                }
             }
         }
     }

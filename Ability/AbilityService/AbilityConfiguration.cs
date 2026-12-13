@@ -2,6 +2,7 @@
 {
     using System.Collections.Generic;
     using Description;
+    using UniGame.Ecs.Proto.Tags.Data;
     using UnityEngine;
 
 #if ODIN_INSPECTOR
@@ -15,6 +16,14 @@
     [CreateAssetMenu(fileName = "Ability Configuration", menuName = "Game/Ability/Ability Configuration")]
     public sealed class AbilityConfiguration : ScriptableObject
     {
+        // Что это за способность. По этим тегам её находят тактика и модификаторы, номер слота им не нужен
+        [TagIdMask]
+        public TagId abilityTags;
+
+        // С любым из этих тегов владелец способность не начинает. Уже начатую не прерывает
+        [TagIdMask]
+        public TagId activationBlockedTags;
+
 #if ODIN_INSPECTOR
         [PropertySpace(8)]
 #endif

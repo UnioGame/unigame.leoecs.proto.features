@@ -15,10 +15,11 @@
     using Leopotam.EcsProto.QoL;
     using UniGame.LeoEcs.Bootstrap.Runtime.Attributes;
     using UniGame.LeoEcs.Shared.Extensions;
+    using UniGame.Core.Runtime;
     using Unity.Mathematics;
 
     /// <summary>
-    /// Шаг способности «снаряд»: спавнит снаряд в нужной точке и запускает его к цели.
+    /// Шаг способности «снаряд». Спавнит по снаряду на каждую цель применения и запускает его к ней.
     /// </summary>
 #if ENABLE_IL2CPP
     using Unity.IL2CPP.CompilerServices;
@@ -59,24 +60,12 @@
                 }
 
                 ref var abilityContextComponent = ref _abilityAspect.AbilityContext.Get(contextEntity);
-                var packedSource = abilityContextComponent.abilityOwner;
-                var packedTarget = abilityContextComponent.FirstTarget();
-                if (!(packedTarget.Unpack(_world, out var targetEntity) && 
-                      packedSource.Unpack(_world, out var sourceEntity)))
-                {
+                if (!abilityContextComponent.abilityOwner.Unpack(_world, out var sourceEntity))
                     continue;
-                }
 
-                var targetPositionType = projectileAbilityComponent.targetPositionType;
-                var targetTransform = targetEntity.GetViewInstance(_world, targetPositionType);
-                var targetPosition = (float3)targetTransform.position;
-                
                 var spawnPositionType = projectileAbilityComponent.spawnPositionType;
                 var projectileSpawnTransform = sourceEntity.GetViewInstance(_world, spawnPositionType);
                 var projectileSpawnPosition = (float3)projectileSpawnTransform.position;
-                
-                var projectileAssetGuid = projectileAbilityComponent.assetGuid;
-                var lifetime = projectileAbilityComponent.duration;
 
                 // Префаб снаряда держит способность, а не сам снаряд. Иначе каждый снаряд грузил бы префаб заново
                 // и отпускал его через duration, а снаряд, умерший раньше загрузки, так и не появился бы
@@ -84,17 +73,31 @@
                     ? _ownershipAspect.LifeTime.GetOrAdd(abilityEntity).LifeTime
                     : null;
 
-                var projectileEntity = _gameSpawnAspect.Spawn(default, projectileAssetGuid, projectileSpawnPosition,
-                    resourceLifeTime: resourceLifeTime);
-                _projectileAbilityAspect.Projectile.Add(projectileEntity);
+                var targetCount = abilityContextComponent.TargetCount();
+                for (var i = 0; i < targetCount; i++)
+                {
+                    if (!abilityContextComponent.GetTarget(i).Unpack(_world, out var targetEntity))
+                        continue;
 
-                ref var cooldownComponent = ref _timerAspect.Cooldown.Add(projectileEntity);
-                cooldownComponent.Value = lifetime;
-                _timerAspect.Restart.Add(projectileEntity);
-                
-                ref var linearMovementComponent = ref _projectileAbilityAspect.LinearMovement.Add(projectileEntity);
-                linearMovementComponent.velocity = (targetPosition - projectileSpawnPosition) / lifetime;
+                    var targetTransform = targetEntity.GetViewInstance(_world, projectileAbilityComponent.targetPositionType);
+                    Launch(ref projectileAbilityComponent, projectileSpawnPosition, targetTransform.position, resourceLifeTime);
+                }
             }
+        }
+
+        private void Launch(ref ProjectileAbilityComponent projectile, float3 from, float3 to, ILifeTime resourceLifeTime)
+        {
+            var lifetime = projectile.duration;
+            var projectileEntity = _gameSpawnAspect.Spawn(default, projectile.assetGuid, from,
+                resourceLifeTime: resourceLifeTime);
+            _projectileAbilityAspect.Projectile.Add(projectileEntity);
+
+            ref var cooldownComponent = ref _timerAspect.Cooldown.Add(projectileEntity);
+            cooldownComponent.Value = lifetime;
+            _timerAspect.Restart.Add(projectileEntity);
+
+            ref var linearMovementComponent = ref _projectileAbilityAspect.LinearMovement.Add(projectileEntity);
+            linearMovementComponent.velocity = (to - from) / lifetime;
         }
     }
 }
