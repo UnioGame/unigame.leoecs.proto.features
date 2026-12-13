@@ -18,7 +18,7 @@
 #endif
     [Serializable]
     [ECSDI]
-    public class TriggerComponentByGameActionSystem<TComponent> : IProtoRunSystem where TComponent : struct
+    public class TriggerComponentByGameActionSystem<TComponent> : IProtoInitSystem, IProtoRunSystem where TComponent : struct
     {
         private int id;
         
@@ -38,6 +38,13 @@
         public TriggerComponentByGameActionSystem(int actionId)
         {
             id = actionId;
+        }
+
+        // Пул обобщённого компонента ECSDI не заполняет, аспекта под него нет
+        public void Init(IProtoSystems systems)
+        {
+            _world = systems.GetWorld();
+            _componentPool = _world.GetPool<TComponent>();
         }
 
         public void Run()

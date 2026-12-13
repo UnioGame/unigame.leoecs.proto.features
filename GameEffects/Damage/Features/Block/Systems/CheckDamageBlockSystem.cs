@@ -55,7 +55,7 @@
                     continue;
 
                 var effectorAlive = request.Effector.Unpack(_world, out var effectorEntity);
-                var isBlockableEffector = effectorAlive && !_damageAspect.BlockableDamage.Has(effectorEntity);
+                var isBlockableEffector = effectorAlive && _damageAspect.BlockableDamage.Has(effectorEntity);
 
                 if (!_blockAspect.Block.Has(destinationEntity))
                     continue;

@@ -33,9 +33,6 @@
             .Inc<CharacteristicLinkComponent>()
             .Inc<ModificationSourceLinkComponent>()
             .End();
-        
-        private ProtoPool<CharacteristicLinkComponent> _characteristicsLinkPool;
-        private ProtoPool<RecalculateCharacteristicSelfRequest> _recalculateSelfPool;
 
         public void Run()
         {

@@ -4,6 +4,7 @@
 	using Ability.Aspects;
 	using Components;
 	using Effects.Aspects;
+	using Gameplay.Damage.Aspects;
 	using Game.Ecs.Time.Service;
 	using Leopotam.EcsProto;
 	using Leopotam.EcsProto.QoL;
@@ -29,8 +30,8 @@
 		private AbilityOwnerAspect _abilityOwnerAspect;
 		private EffectAspect _effectAspect;
 		
-		private ProtoPool<BlockAutoAttackEffectReadyComponent> _blockAttackEffectReadyPool;
-		private ProtoPool<BlockAutoAttackEffectComponent> _blockAttackEffectPool;
+		// Пулы только из аспекта. Голое поле пула ECSDI не заполняет
+		private BlockAutoAttackEffectAspect _blockAspect;
 
 		private ProtoItExc _filter= It
 			.Chain<BlockAutoAttackEffectComponent>()
@@ -48,8 +49,8 @@
 				var abilityEntity = _abilityAspect.TryGetAbility(target, 0);
 				if ((int)abilityEntity < 0) continue;
 				
-				_blockAttackEffectReadyPool.Add(entity);
-				ref var blockAttackEffectComponent = ref _blockAttackEffectPool.Get(entity);
+				_blockAspect.BlockAutoAttackEffectReady.Add(entity);
+				ref var blockAttackEffectComponent = ref _blockAspect.BlockAutoAttackEffect.Get(entity);
 				
 				ref var pauseAbilityComponent = ref _abilityAspect.Pause.GetOrAddComponent(abilityEntity);
 				pauseAbilityComponent.Duration = GameTime.Time + blockAttackEffectComponent.Duration;

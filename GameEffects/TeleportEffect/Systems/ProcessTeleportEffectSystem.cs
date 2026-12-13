@@ -2,6 +2,7 @@
 {
     using System;
     using Components;
+    using Effects.Aspects;
     using Effects.Components;
     using Game.Ecs.Core;
     using Game.Ecs.Core.Components;
@@ -32,32 +33,31 @@
         
         private ProtoWorld _world;
         
-        private ProtoPool<EffectComponent> _effectPool;
-        private ProtoPool<TransformComponent> _transformPool;
-        private ProtoPool<EntityAvatarComponent> _avatarPool;
+        // Пулы только из аспекта. Голое поле пула ECSDI не заполняет
+        private EffectAspect _effectAspect;
 
         public void Run()
         {
             foreach (var entity in _filter)
             {
-                ref var effect = ref _effectPool.Get(entity);
+                ref var effect = ref _effectAspect.Effect.Get(entity);
                 if (!effect.Source.Unpack(_world, out var sourceEntity)
-                    || !_transformPool.Has(sourceEntity) || !_avatarPool.Has(sourceEntity))
+                    || !_effectAspect.Transform.Has(sourceEntity) || !_effectAspect.Avatar.Has(sourceEntity))
                     continue;
 
                 if (!effect.Destination.Unpack(_world, out var destinationEntity)
-                    || !_transformPool.Has(destinationEntity) || !_avatarPool.Has(destinationEntity))
+                    || !_effectAspect.Transform.Has(destinationEntity) || !_effectAspect.Avatar.Has(destinationEntity))
                     continue;
 
-                ref var sourceTransform = ref _transformPool.Get(sourceEntity);
+                ref var sourceTransform = ref _effectAspect.Transform.Get(sourceEntity);
                 float3 sourcePosition = sourceTransform.Value.position;
 
-                ref var sourceAvatar = ref _avatarPool.Get(sourceEntity);
+                ref var sourceAvatar = ref _effectAspect.Avatar.Get(sourceEntity);
 
-                ref var destinationTransform = ref _transformPool.Get(destinationEntity);
+                ref var destinationTransform = ref _effectAspect.Transform.Get(destinationEntity);
                 var destinationPosition = destinationTransform.Value.position;
 
-                ref var destinationAvatar = ref _avatarPool.Get(destinationEntity);
+                ref var destinationAvatar = ref _effectAspect.Avatar.Get(destinationEntity);
 
                 var teleportPosition = EntityHelper
                     .GetPoint(sourcePosition,  destinationPosition, ref destinationAvatar.Bounds);

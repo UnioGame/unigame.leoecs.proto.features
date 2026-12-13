@@ -31,9 +31,7 @@
             .Inc<CharacteristicBaseValueComponent>()
             .Exc<CharacteristicChangedComponent>()
             .End();
-        
-        private ProtoPool<CharacteristicChangedComponent> _changedPool;
-        
+
         public void Run()
         {
             foreach (var entity in _filter)
