@@ -53,6 +53,13 @@
 
                 var damage = attackDamage.Value;
 
+                // Множитель, собранный инструкциями удара, идёт раньше крита, брони и щита
+                if (_effectAspect.Hit.Has(entity))
+                {
+                    ref var hit = ref _effectAspect.Hit.Get(entity);
+                    damage *= hit.Value.Multiplier;
+                }
+
                 var requestEntity = _world.NewEntity();
                 ref var request = ref _damageAspect.ApplyDamage.Add(requestEntity);
 

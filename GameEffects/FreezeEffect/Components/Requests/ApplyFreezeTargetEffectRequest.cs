@@ -16,5 +16,7 @@
         public ProtoPackedEntity Source;
         public ProtoPackedEntity Destination;
         public float DumpTime;
+        // Эффект заморозки. Пока он жив, конец берётся из его срока, продление стаком тоже
+        public ProtoPackedEntity Effect;
     }
 }

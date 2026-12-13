@@ -12,7 +12,8 @@
 
     /// <summary>
     /// Превращает запрос CreateEffectSelfRequest в эффект: запоминает, кто и на кого его наложил, собирает
-    /// компоненты из конфига и добавляет эффект в список эффектов цели.
+    /// компоненты из конфига и добавляет эффект в список эффектов цели. Эффект со стаком может вместо этого
+    /// продлить живой эффект того же конфига и исчезнуть.
     /// </summary>
 #if ENABLE_IL2CPP
     using Unity.IL2CPP.CompilerServices;
@@ -51,14 +52,23 @@
                 effectComponent.Destination = request.Destination;
                 effectComponent.Source = request.Source;
                 
-                request.Effect.ComposeEntity(_world, effectEntity);
+                var timed = request.Effect.ComposeTiming(_world, effectEntity);
 
                 if (!request.Destination.Unpack(_world, out var unpackedDestination))
                 {
                     GameLog.LogError("CreateEffectSystem: Cannot unpack destination entity");
                     continue;
                 }
-                
+
+                // Стак сливает эффект до тела. Иначе Compose слитого эффекта успел бы что-то поставить цели
+                if (timed)
+                {
+                    if (EffectStackTools.TryMerge(_world, _effectAspect, effectEntity, unpackedDestination))
+                        continue;
+
+                    request.Effect.ComposeBody(_world, effectEntity);
+                }
+
                 unpackedDestination.AddChild(effectEntity, _world);
 
                 ref var list = ref _effectAspect.List.GetOrAddComponent(destinationEntity);

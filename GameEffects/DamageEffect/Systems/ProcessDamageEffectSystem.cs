@@ -55,6 +55,7 @@
                 var requestEntity = _world.NewEntity();
                 ref var request = ref _damageAspect.ApplyDamage.Add(requestEntity);
                 request.Source = effect.Source;
+                request.Effector = _world.PackEntity(entity);
                 request.Destination = effect.Destination;
                 request.Value = damage.Value * abilityPower;
             }

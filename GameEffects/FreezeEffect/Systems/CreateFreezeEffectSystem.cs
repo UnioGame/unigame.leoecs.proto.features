@@ -45,6 +45,7 @@
                 freezeRequest.Source = effectComponent.Source;
                 freezeRequest.Destination = effectComponent.Destination;
                 freezeRequest.DumpTime = effectDurationComponent.CreatingTime + effectDurationComponent.Duration;
+                freezeRequest.Effect = _world.PackEntity(entity);
             }
         }
     }

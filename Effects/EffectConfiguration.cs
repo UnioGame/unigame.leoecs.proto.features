@@ -7,6 +7,7 @@
     using Game.Code.Configuration.Runtime.Effects.Abstract;
     using Game.Ecs.Time.Service;
     using Leopotam.EcsProto;
+    using Tags.Data;
 
     using UniGame.LeoEcs.Shared.Extensions;
     using UnityEngine;
@@ -90,9 +91,22 @@
                  "поэтому смерть цели его не убирает, даже если эффект мгновенный. Подходит для вспышек и ударов по месту.")]
         public bool viewInWorld;
 
+        // Теги, которые цель носит, пока эффект жив
+        [TagIdMask]
+        public TagId grantedTags;
+
+        // Что делать, если на цели уже живёт эффект этого конфига
+        public EffectStacking stacking;
+
         public TargetType TargetType => targetType;
 
         public void ComposeEntity(ProtoWorld world, ProtoEntity effectEntity)
+        {
+            if (ComposeTiming(world, effectEntity))
+                ComposeBody(world, effectEntity);
+        }
+
+        public bool ComposeTiming(ProtoWorld world, ProtoEntity effectEntity)
         {
             if (delay > 0f && !world.HasComponent<DelayedEffectComponent>(effectEntity))
             {
@@ -100,15 +114,28 @@
                 delayed.Delay = delay;
                 delayed.LastApplyingTime = GameTime.Time;
                 delayed.Configuration = this;
-                return;
+                return false;
             }
             
             ref var durationComponent = ref world.AddComponent<EffectDurationComponent>(effectEntity);
-            durationComponent.Duration = this.duration;
+            durationComponent.Duration = world.HasComponent<EffectDurationOverrideComponent>(effectEntity)
+                ? world.GetComponent<EffectDurationOverrideComponent>(effectEntity).Duration
+                : this.duration;
             durationComponent.CreatingTime = Time.time;
 
+            if (stacking != EffectStacking.None)
+                world.AddComponent<EffectStackComponent>(effectEntity).Key = this;
+
+            return true;
+        }
+
+        public void ComposeBody(ProtoWorld world, ProtoEntity effectEntity)
+        {
             ref var periodicityComponent = ref world.AddComponent<EffectPeriodicityComponent>(effectEntity);
             periodicityComponent.Periodicity = this.periodicity;
+
+            if (!grantedTags.IsEmpty)
+                world.AddComponent<EffectTagsComponent>(effectEntity).Value = grantedTags;
             
             var isValidEffectView = view != null && view.RuntimeKeyIsValid();
             if (isValidEffectView)

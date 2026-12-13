@@ -132,8 +132,8 @@
                 
                 var size = effectViewResult.Size <= 0 ? 1 : effectViewResult.Size;
                 var untilEffectEnds = viewDataComponent.LifeTime < 0.0f;
-                // Эффект без срока держит свой визуал, пока его не снимут
-                var deathTime = untilEffectEnds && effectViewResult.Duration < 0.0f
+                // Визуал «пока жив эффект» убирают вместе с эффектом. Срок ему не ставим, стак может эффект продлить
+                var deathTime = untilEffectEnds
                     ? float.MaxValue
                     : Time.time + effectViewResult.Duration;
                 

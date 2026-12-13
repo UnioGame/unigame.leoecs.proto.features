@@ -27,6 +27,10 @@ namespace UniGame.Ecs.Proto.Effects.Aspects
         public ProtoPool<DelayedEffectComponent> Delayed;
         public ProtoPool<CompletedDelayedEffectComponent> CompletedDelayed;
         public ProtoPool<ViewInstanceTypeComponent> ViewInstanceType;
+        public ProtoPool<EffectTagsComponent> Tags;
+        public ProtoPool<EffectStackComponent> Stack;
+        public ProtoPool<EffectDurationOverrideComponent> DurationOverride;
+        public ProtoPool<EffectHitComponent> Hit;
         
         // Components
         //---Generated Begin---

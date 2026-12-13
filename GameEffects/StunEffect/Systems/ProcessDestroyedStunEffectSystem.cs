@@ -25,6 +25,7 @@
         private ProtoWorld _world;
 
         private StunAspect _stunAspect;
+        private StunEffectAspect _stunEffectAspect;
         private EffectAspect _effectAspect;
         
         private ProtoIt _effectFilter = It 
@@ -43,11 +44,28 @@
                     continue;
                 }
 
-                if (_stunAspect.Stun.Has(destinationEntity))
+                // Другой живой стан держит цель, первый закончившийся не снимает всех
+                if (_stunAspect.Stun.Has(destinationEntity) && !HasOtherStun(destinationEntity, effectEntity))
                 {
                     _stunAspect.Stun.Del(destinationEntity);
                 }
             }
+        }
+
+        private bool HasOtherStun(ProtoEntity destination, ProtoEntity ending)
+        {
+            if (!_effectAspect.List.Has(destination))
+                return false;
+
+            ref var list = ref _effectAspect.List.Get(destination);
+            foreach (var packed in list.Effects)
+            {
+                if (packed.Unpack(_world, out var effect) && effect != ending &&
+                    _stunEffectAspect.StunEffect.Has(effect) && !_effectAspect.DestroyEffect.Has(effect))
+                    return true;
+            }
+
+            return false;
         }
     }
 }

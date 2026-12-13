@@ -39,6 +39,9 @@
 #endif
         public List<EffectFeature> effectFeatures = new();
 
+        // Фичи запросов эффектов. Их системы идут до создания эффектов в том же проходе
+        public List<EffectRequestFeature> requestFeatures = new();
+
         public AddressableValue<EffectsRootConfiguration> effectsRootValue;
         
         public override async UniTask InitializeAsync(IProtoSystems ecsSystems)
@@ -54,6 +57,12 @@
             
             //create global effect root entity data
             ecsSystems.Add(new CreateEffectGlobalRootsSystem());
+
+            foreach (var feature in requestFeatures)
+            {
+                if (feature == null || feature.isEnabled == false) continue;
+                await feature.InitializeAsync(ecsSystems);
+            }
             
             ecsSystems.Add(new ValidateEffectsListSystem());
             ecsSystems.Add(new ProcessEffectDurationSystem());
@@ -65,6 +74,8 @@
             
             ecsSystems.Add(new DelayedEffectSystem());
             ecsSystems.Add(new ProcessEffectPeriodicitySystem());
+            // После отложенных эффектов, чтобы их теги появились в тот же кадр
+            ecsSystems.Add(new RecalculateEffectTagsSystem());
 
             foreach (var feature in effectFeatures)
             {

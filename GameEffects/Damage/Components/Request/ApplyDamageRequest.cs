@@ -32,6 +32,9 @@
         {
             c.Value = 0.0f;
             c.IsCritical = false;
+            c.Source = default;
+            c.Destination = default;
+            c.Effector = default;
         }
     }
 }

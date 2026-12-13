@@ -5,6 +5,7 @@
     using Ability.Common.Components;
     using Aspects;
     using Components;
+    using Effects.Aspects;
     using Game.Code.Timeline;
     using Game.Ecs.Core.Aspects;
     using Game.Ecs.Core.Components;
@@ -34,6 +35,7 @@
         private FeaturesAspect _featuresAspect;
         private AbilityAspect _abilityAspect;
         private OwnershipAspect _ownershipAspect;
+        private EffectAspect _effectAspect;
         
         private ProtoIt _filter = It
             .Chain<FreezeTargetEffectComponent>()
@@ -51,7 +53,7 @@
                 var playableDirector = playableDirectorComponent.Value;
                 if (!playableDirector)
                     continue;
-                var dumpTime = freezeTargetEffectComponent.DumpTime;
+                var dumpTime = EndTime(ref freezeTargetEffectComponent);
                 if (Time.time >= dumpTime || Mathf.Approximately(dumpTime, Time.time) || _ownershipAspect.PrepareToDeath.Has(entity))
                 {
                     var requestEntity = _world.NewEntity();
@@ -76,6 +78,16 @@
 
                 playableDirector.SetRootSpeed(0);
             }
+        }
+
+        // Живой эффект заморозки мог продлиться стаком, поэтому срок читаем у него. Нет эффекта, значит, запомненный конец
+        private float EndTime(ref FreezeTargetEffectComponent freeze)
+        {
+            if (!freeze.Effect.Unpack(_world, out var effect) || !_effectAspect.Duration.Has(effect))
+                return freeze.DumpTime;
+
+            ref var duration = ref _effectAspect.Duration.Get(effect);
+            return duration.Duration < 0f ? float.MaxValue : duration.CreatingTime + duration.Duration;
         }
     }
 }

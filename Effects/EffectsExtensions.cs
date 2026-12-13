@@ -3,6 +3,7 @@
     using System.Collections.Generic;
     using System.Runtime.CompilerServices;
     using Components;
+    using Data;
     using Game.Code.Configuration.Runtime.Effects;
     using Game.Code.Configuration.Runtime.Effects.Abstract;
     using LeoEcs.Shared.Components;
@@ -47,7 +48,36 @@
             request.Effect = effect;
             return effectsEntity;
         }
-        
+
+        // Запросы эффектов одного удара. Все они получают общий контекст hit, без него это обычные запросы
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static void CreateRequests(
+            this List<IEffectConfiguration> effects,
+            ProtoWorld world,
+            ProtoPackedEntity source,
+            ProtoPackedEntity destination,
+            HitContext hit)
+        {
+            if (effects == null) return;
+
+            foreach (var effect in effects)
+                effect.CreateRequest(world, ref source, ref destination, hit);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static ProtoEntity CreateRequest(
+            this IEffectConfiguration effect,
+            ProtoWorld world,
+            ref ProtoPackedEntity source,
+            ref ProtoPackedEntity destination,
+            HitContext hit)
+        {
+            var effectsEntity = effect.CreateRequest(world, ref source, ref destination);
+            if (hit != null)
+                world.AddComponent<EffectHitComponent>(effectsEntity).Value = hit;
+            return effectsEntity;
+        }
+
         
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Transform GetViewInstance(this ProtoEntity entity, ProtoWorld world, int viewInstanceId)

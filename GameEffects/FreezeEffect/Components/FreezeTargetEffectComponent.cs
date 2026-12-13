@@ -19,5 +19,7 @@
         public ProtoPackedEntity Source;
         // Creating time ability + Duration
         public float DumpTime;
+        // Эффект заморозки. Пока он жив, конец берётся из его срока, продление стаком тоже
+        public ProtoPackedEntity Effect;
     }
 }

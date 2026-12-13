@@ -40,6 +40,7 @@
                 ref var freezeTargetComponent = ref _freezeEffectAspect.FreezeTargetEffect.GetOrAddComponent(target);
                 freezeTargetComponent.DumpTime = applyFreezeEffectRequest.DumpTime;
                 freezeTargetComponent.Source = applyFreezeEffectRequest.Source;
+                freezeTargetComponent.Effect = applyFreezeEffectRequest.Effect;
             }
         }
     }
