@@ -52,12 +52,14 @@
                 ref var attackDamage = ref _attackDamageAspect.AttackDamage.Get(sourceEntity);
 
                 var damage = attackDamage.Value;
+                var critical = _criticalAttackChanceAspect.CriticalAttackMarker.Has(sourceEntity);
 
                 // Множитель, собранный инструкциями удара, идёт раньше крита, брони и щита
                 if (_effectAspect.Hit.Has(entity))
                 {
                     ref var hit = ref _effectAspect.Hit.Get(entity);
                     damage *= hit.Value.Multiplier;
+                    critical |= hit.Value.Critical;
                 }
 
                 var requestEntity = _world.NewEntity();
@@ -67,7 +69,7 @@
                 request.Effector = _world.PackEntity(entity);
                 request.Destination = effect.Destination;
                 request.Value = damage;
-                request.IsCritical = _criticalAttackChanceAspect.CriticalAttackMarker.Has(sourceEntity);
+                request.IsCritical = critical;
             }
         }
     }
