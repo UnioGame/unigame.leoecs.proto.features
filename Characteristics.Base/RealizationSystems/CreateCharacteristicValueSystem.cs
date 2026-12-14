@@ -110,8 +110,8 @@
                 var minValue = requestComponent.MinValue;
                 var value = requestComponent.Value;
 
-                maxValue = maxValue <= minValue ? minValue : maxValue;
-                minValue = minValue >= maxValue ? maxValue : minValue;
+                // Предел сверху не задан, значит его нет. Иначе пересчёт зажмёт значение в ноль при первой модификации.
+                maxValue = maxValue <= minValue ? float.MaxValue : maxValue;
 
                 characteristicComponent.Value =value;
                 minComponent.Value = minValue;
