@@ -1,0 +1,28 @@
+﻿{
+  "name": "game.ecs.engagement",
+  "rootNamespace": "",
+  "references": [
+    "GUID:f51ebe6a0ceec4240a699833d6309b23",
+    "GUID:8e4577c9194c10845984cf27eb974fd1",
+    "GUID:209749b816e76d241a52eb0770dbdcb5",
+    "GUID:bd4ea46f2fdce47f0a34f0df46c013f5",
+    "GUID:b9e4029c2cdc84f7d82433cf8a1d0e69",
+    "GUID:0b7f3532c915c1a4da89f5b7d0b0e472",
+    "GUID:18e001e7783f9fa4f91ffb0f7d0ecfc5",
+    "GUID:ff6b9e06acada3949ac8aa2e960d11e0",
+    "GUID:b850c1e47c6449b79041b4a49f52cac4",
+    "GUID:d8b63aba1907145bea998dd612889d6b",
+    "GUID:f2029780c2214fa4ae4d7200a2387359",
+    "GUID:312ddd7ebe69456291005522064cd84c",
+    "GUID:660f252bd0ddbc14a9e036655d68c1cb"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

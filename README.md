@@ -2,6 +2,7 @@
 
 - [Game Actions](#game-actions)
 - [Способности, эффекты и теги (гайд на русском)](AbilitySystem.md)
+- [Движение юнитов: Steering, Engagement, Route (гайд на русском)](UnitMovement/UnitMovement.md)
 
 
 # Game Actions
