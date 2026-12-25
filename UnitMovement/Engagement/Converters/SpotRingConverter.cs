@@ -27,11 +27,11 @@
         , UniGame.LeoEcs.Converter.Runtime.Abstract.ILeoEcsGizmosDrawer
 #endif
     {
-        // Тело обычного атакующего, зазор и дальность удара для мест в редакторе, как в настройках фичи.
+        // Тело обычного атакующего, зазор и дальность удара от края минус зазор входа в бой для мест в редакторе.
         // В игре берутся из настроек и раздачи мест
         private const float DefaultAttackerRadius = 0.27f;
         private const float DefaultGap = 0.23f;
-        private const float DefaultReach = 1.2f;
+        private const float DefaultReach = 0.75f;
 
         // Сколько атакующих может бить юнита одновременно. Ноль значит, сколько влезет.
         [SerializeField]
@@ -80,7 +80,7 @@
             Unity.Mathematics.float3 center = target.transform.position;
             var gap = DefaultGap;
             var attacker = DefaultAttackerRadius;
-            var layers = Tools.SpotTools.LayerCount(radius, attacker, gap, DefaultReach);
+            var layers = Tools.SpotTools.LayerCount(attacker, gap, DefaultReach);
 
             var converter = target.GetComponent<ProtoEcsMonoConverter>();
             var world = converter != null ? converter.World : null;

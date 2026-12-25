@@ -6,13 +6,14 @@
     using Data;
     using Leopotam.EcsProto;
     using Leopotam.EcsProto.QoL;
+    using Tools;
     using UniGame.Ecs.Proto.TargetSelection.Aspects;
     using UniGame.LeoEcs.Bootstrap.Runtime.Attributes;
     using UniGame.LeoEcs.Shared.Extensions;
     using Unity.Mathematics;
 
     /// <summary>
-    /// Выход из боя, когда цель умерла, пропала, скрылась или отошла дальше дальности. Умирающий юнит тоже выходит.
+    /// Выход из боя, когда цель умерла, пропала, скрылась или её край отошёл дальше дальности. Умирающий юнит тоже выходит.
     /// Скрытую цель (TargetHiddenComponent) тактика уже не выберет, и стоять рядом с ней незачем.
     /// Выходит и тот, у чьей цели кольцо мест, а своего места в нём нет. Ему надо дойти до места.
     /// Агенту возвращается прежний приоритет обхода, а идти дальше юнит будет по обычному запросу движения.
@@ -75,6 +76,7 @@
                 return true;
 
             var reach = engaged.Reach;
+            var bodies = SpotTools.BodyRadius(_engagementAspect, entity) + SpotTools.BodyRadius(_engagementAspect, target);
 
             // У цели кольцо мест, а своего места у неё нет (цель сменилась прямо в бою). Выходим из боя
             // и идём на место, а не бьём вплотную, втиснувшись между занявшими места
@@ -87,17 +89,18 @@
                 if (!claim.Target.Unpack(_world, out var claimed) || !claimed.Equals(target))
                     return true;
 
-                // Место у крупной цели (здание) дальше дальности удара. Стоящий на своём месте из боя не выходит.
+                // Удар короче зазора у места. Стоящий на своём месте из боя всё равно не выходит.
                 // Встаёт он, не дойдя до места на spotArrival, поэтому этот допуск тоже в запасе
-                var spotDistance = math.length(claim.Offset);
-                if (spotDistance > reach)
-                    reach = spotDistance + _settings.spotArrival + _settings.holdMargin;
+                var spotGap = math.length(claim.Offset) - bodies;
+                if (spotGap > reach)
+                    reach = spotGap + _settings.spotArrival + _settings.holdMargin;
             }
 
             ref var position = ref _engagementAspect.Position.Get(entity);
             ref var targetPosition = ref _engagementAspect.Position.Get(target);
 
-            return math.distancesq(position.Position, targetPosition.Position) > reach * reach;
+            // Дальность удара меряется между краями тел
+            return math.sqrt(SpotTools.FlatDistanceSq(position.Position, targetPosition.Position)) - bodies > reach;
         }
     }
 }

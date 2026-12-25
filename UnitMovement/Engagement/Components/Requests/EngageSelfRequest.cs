@@ -22,7 +22,7 @@
     {
         public const int Max = 5;
 
-        // Дальность удара в метрах, от центра до центра.
+        // Дальность удара в метрах, от края тела до края тела цели. Тело это SpotTools.BodyRadius.
         public float Reach;
         public int Count;
         public ProtoPackedEntity Target0;

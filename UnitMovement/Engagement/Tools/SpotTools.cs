@@ -32,7 +32,12 @@
         // Расстояние от центра цели до слоя layer. Слой дальше предыдущего ровно настолько, чтобы стоящий сзади
         // не закрывал место перед собой.
         public static float LayerDistance(float targetRadius, float attackerRadius, float gap, int layer) =>
-            Distance(targetRadius, attackerRadius, gap) + layer * 2f * Contact * attackerRadius;
+            targetRadius + attackerRadius + LayerGap(attackerRadius, gap, layer);
+
+        // Зазор между краями тел атакующего и цели на слое layer. Крупный атакующий стоит дальше от центра
+        // на разницу тел, поэтому зазор у него тот же.
+        public static float LayerGap(float attackerRadius, float gap, int layer) =>
+            gap + layer * 2f * Contact * attackerRadius;
 
         // Сколько тел радиуса attackerRadius встаёт по кругу на расстоянии distance, касаясь друг друга.
         // Тело не меньше расстояния закрывает собой весь круг, тогда место одно.
@@ -45,11 +50,6 @@
             return math.max(1, (int)math.floor(math.PI / math.max(half, 1e-4f)));
         }
 
-        // Достаёт ли ударом атакующий с телом radius со слоя на layerDistance. Слои построены под тело reference,
-        // крупный стоит дальше на разницу тел. reach это дальность удара минус зазор входа в бой.
-        public static bool CanReach(float layerDistance, float radius, float reference, float reach) =>
-            layerDistance + radius - reference <= reach;
-
         // Ближе этого к цели ждущий мешал бы тем, кто стоит на местах, и тем, кто к ним идёт.
         // Это расстояние до внешнего слоя мест плюс поперечник ждущего.
         public static float WaitNear(EngagementAspect aspect, EngagementSettings settings, ProtoEntity entity, ProtoEntity target)
@@ -58,10 +58,18 @@
                 return 0f;
 
             ref var ring = ref aspect.SpotRing.Get(target);
-            var radius = CombatRadius(aspect, entity, settings.attackerRadius);
+            var radius = BodyRadius(aspect, entity);
             var outer = math.clamp(ring.Layers, 1, MaxLayers) - 1;
             var layer = LayerDistance(ring.Radius, settings.attackerRadius, settings.spotGap, outer);
             return layer + radius - settings.attackerRadius + radius * 2f;
+        }
+
+        // Дальше этого от центра цели ждущий не стоит. Это дальность удара от края плюс waitDistance, но не ближе near.
+        public static float WaitFar(EngagementAspect aspect, EngagementSettings settings, ProtoEntity entity, ProtoEntity target,
+            float reach, float near)
+        {
+            var bodies = BodyRadius(aspect, entity) + BodyRadius(aspect, target);
+            return math.max(near, bodies + reach + settings.waitDistance);
         }
 
         // Направление от a к b по земле. Совпали, и направление +Z.
@@ -79,11 +87,12 @@
             return new float3(direction.x * cos + direction.z * sin, 0f, direction.z * cos - direction.x * sin);
         }
 
-        // Сколько слоёв мест вокруг цели. Первый есть всегда, следующие, пока до них достаёт обычный атакующий.
-        public static int LayerCount(float targetRadius, float attackerRadius, float gap, float reach)
+        // Сколько слоёв мест вокруг цели. Первый есть всегда, следующие, пока до них достаёт ударом.
+        // reach это дальность удара от края тела минус зазор входа в бой.
+        public static int LayerCount(float attackerRadius, float gap, float reach)
         {
             var layers = 1;
-            while (layers < MaxLayers && LayerDistance(targetRadius, attackerRadius, gap, layers) <= reach)
+            while (layers < MaxLayers && LayerGap(attackerRadius, gap, layers) <= reach)
                 layers++;
             return layers;
         }
@@ -91,15 +100,24 @@
         // Дальше и мест слишком много, и бить оттуда ближнему бою незачем.
         public const int MaxLayers = 4;
 
-        // Радиус тела юнита в бою. Нет боевого радиуса, тогда радиус агента, нет и агента, тогда fallback.
-        public static float CombatRadius(EngagementAspect aspect, ProtoEntity entity, float fallback)
+        // Радиус тела юнита. Это боевой радиус, у здания без агента радиус его мест, иначе радиус агента.
+        // Агент на ходу шире тела, поэтому его радиус берётся последним. Нет ничего, и тело точка.
+        public static float BodyRadius(EngagementAspect aspect, ProtoEntity entity)
         {
             if (aspect.CombatRadius.Has(entity))
                 return aspect.CombatRadius.Get(entity).Value;
 
+            if (aspect.SpotRing.Has(entity))
+                return aspect.SpotRing.Get(entity).Radius;
+
             var agent = aspect.Agent.Has(entity) ? aspect.Agent.Get(entity).Value : null;
-            return agent != null ? agent.radius : fallback;
+            return agent != null ? agent.radius : 0f;
         }
+
+        // Расстояние по земле между краями тел. Меньше нуля, если тела заходят друг в друга.
+        public static float EdgeDistance(EngagementAspect aspect, ProtoEntity entity, float3 position,
+            ProtoEntity target, float3 targetPosition) =>
+            math.sqrt(FlatDistanceSq(position, targetPosition)) - BodyRadius(aspect, entity) - BodyRadius(aspect, target);
 
         public static float FlatDistanceSq(float3 a, float3 b)
         {
@@ -156,7 +174,7 @@
                 if (owner.Equals(attacker) || owner.Equals(target))
                     continue;
 
-                var separation = (radius + CombatRadius(aspect, owner, radius)) * Contact - ContactTolerance;
+                var separation = (radius + BodyRadius(aspect, owner)) * Contact - ContactTolerance;
                 if (FlatDistanceSq(point, spot) < separation * separation)
                     return true;
             }
@@ -170,7 +188,7 @@
                 if (bodyAgent == null || !bodyAgent.isActiveAndEnabled)
                     continue;
 
-                var reach = radius + CombatRadius(aspect, body, bodyAgent.radius);
+                var reach = radius + BodyRadius(aspect, body);
                 if (FlatDistanceSq(aspect.Position.Get(body).Position, spot) < reach * reach * 0.8f)
                     return true;
             }

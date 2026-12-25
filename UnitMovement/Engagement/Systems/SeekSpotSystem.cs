@@ -145,7 +145,7 @@
         {
             var away = SpotTools.FlatDirection(center, position);
             var near = SpotTools.WaitNear(_engagementAspect, _settings, entity, target);
-            var far = math.max(near, reach + _settings.waitDistance);
+            var far = SpotTools.WaitFar(_engagementAspect, _settings, entity, target, reach, near);
             var distance = math.clamp(math.sqrt(SpotTools.FlatDistanceSq(center, position)), near, far);
             var step = math.radians(_settings.seekStep);
 

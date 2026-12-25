@@ -111,7 +111,7 @@
             if (_meleeReach > 0f)
             {
                 var reach = _meleeReach - _settings.holdMargin;
-                ring.Layers = SpotTools.LayerCount(ring.Radius, _settings.attackerRadius, _settings.spotGap, reach);
+                ring.Layers = SpotTools.LayerCount(_settings.attackerRadius, _settings.spotGap, reach);
             }
 
             var center = _engagementAspect.Position.Get(target).Position;
@@ -137,7 +137,7 @@
             if (request.Reach > _settings.maxMeleeReach || request.Count == 0)
                 return;
 
-            var radius = SpotTools.CombatRadius(_engagementAspect, entity, _settings.attackerRadius);
+            var radius = SpotTools.BodyRadius(_engagementAspect, entity);
             var reach = request.Reach - _settings.holdMargin;
 
             var position = _engagementAspect.Position.Get(entity).Position;
@@ -193,11 +193,12 @@
                 if (count == 0)
                     waitTarget = request.GetTarget(i);
 
-                // Слои одной цели идут подряд. Первый берём всегда, дальний, только если с него достаём
+                // Слои одной цели идут подряд. Первый берём всегда, дальний, только если с него достаём.
+                // Зазор до цели на слое одинаков для любого тела, крупный просто стоит дальше от центра
                 for (var layer = 0; layer < layers; layer++)
                 {
                     var ring = root + layer;
-                    if (layer > 0 && !SpotTools.CanReach(_solver.RingDistance(ring), radius, _settings.attackerRadius, reach))
+                    if (layer > 0 && SpotTools.LayerGap(_settings.attackerRadius, _settings.spotGap, layer) > reach)
                         break;
 
                     _candidateRings[count] = ring;
@@ -244,7 +245,7 @@
                 return;
 
             var position = _engagementAspect.Position.Get(fighter).Position;
-            var reach = _settings.attackerRadius + SpotTools.CombatRadius(_engagementAspect, fighter, agent.radius);
+            var reach = _settings.attackerRadius + SpotTools.BodyRadius(_engagementAspect, fighter);
             var reachSq = reach * reach * 0.8f;
             var own = _ringByEntity.TryGetValue((int)fighter, out var ownRing) ? ownRing : SpotSolver.None;
 
@@ -312,7 +313,7 @@
                 _engagementAspect.Waiting.Del(entity);
 
             // Тело крупнее опорного стоит дальше от центра на разницу тел
-            var radius = SpotTools.CombatRadius(_engagementAspect, entity, _settings.attackerRadius);
+            var radius = SpotTools.BodyRadius(_engagementAspect, entity);
             var distance = _solver.RingDistance(result.Ring) + radius - _settings.attackerRadius;
 
             ref var claim = ref _engagementAspect.SpotClaim.GetOrAdd(entity);

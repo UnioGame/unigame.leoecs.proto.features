@@ -96,7 +96,7 @@
                 // Ждать можно в полосе от края мест у цели до дальности удара плюс waitDistance.
                 // В полосе ждущий стоит, где стоит, и смотрит на цель. Ближе отходит к краю мест, дальше подходит.
                 var near = SpotTools.WaitNear(_engagementAspect, _settings, entity, target);
-                var far = math.max(near, waiting.Reach + _settings.waitDistance);
+                var far = SpotTools.WaitFar(_engagementAspect, _settings, entity, target, waiting.Reach, near);
                 var distance = math.sqrt(SpotTools.FlatDistanceSq(targetPosition, position));
                 var waitDistance = math.clamp(distance, near, far);
                 var waitPoint = targetPosition + away * waitDistance;

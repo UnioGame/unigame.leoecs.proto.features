@@ -16,7 +16,7 @@
     using UnityEngine;
 
     /// <summary>
-    /// Вход в бой. Когда цель подошла на «дальность минус зазор», юнит встаёт как вкопанный и становится
+    /// Вход в бой. Когда край цели подошёл на «дальность минус зазор», юнит встаёт как вкопанный и становится
     /// важнее в обходе. Если у цели кольцо мест, а удар ближний, встаёт, только дойдя до своего места.
     /// Кто ждёт цель, которая сама идёт к нему, встаёт, как только она подошла на удар.
     /// Если юнит уже в бою, запрос просто обновляет цель и дальность.
@@ -66,6 +66,11 @@
                 ref var position = ref _engagementAspect.Position.Get(entity);
                 ref var targetPosition = ref _engagementAspect.Position.Get(target);
 
+                // Дальность удара меряется между краями тел
+                var bodies = SpotTools.BodyRadius(_engagementAspect, entity) + SpotTools.BodyRadius(_engagementAspect, target);
+                var edge = math.sqrt(SpotTools.FlatDistanceSq(position.Position, targetPosition.Position)) - bodies;
+                var reachEdge = math.max(0f, request.Reach - _settings.holdMargin);
+
                 if (request.Reach <= _settings.maxMeleeReach && _engagementAspect.SpotRing.Has(target))
                 {
                     if (!_engagementAspect.SpotClaim.Has(entity))
@@ -78,25 +83,19 @@
                         && SpotTools.FlatDistanceSq(spot, position.Position) > _settings.spotArrival * _settings.spotArrival)
                         continue;
 
-                    var reachDistance = math.max(0f, request.Reach - _settings.holdMargin);
-                    if (waits && math.distancesq(position.Position, targetPosition.Position) > reachDistance * reachDistance)
+                    if (waits && edge > reachEdge)
                         continue;
 
                     // Дальний слой стоит почти на дальности удара. Встаём не дальше середины между местом и дальностью,
                     // иначе выход из боя сработал бы в том же кадре. Половина запаса уходит на толчею у места,
                     // половина держит в бою, пока цель чуть шевелится
-                    var spotDistance = math.length(claim.Offset);
-                    var enterDistance = (spotDistance + request.Reach) * 0.5f;
-                    if (!waits && spotDistance <= request.Reach
-                        && math.distancesq(position.Position, targetPosition.Position) > enterDistance * enterDistance)
+                    var spotGap = math.length(claim.Offset) - bodies;
+                    var enterEdge = (spotGap + request.Reach) * 0.5f;
+                    if (!waits && spotGap <= request.Reach && edge > enterEdge)
                         continue;
                 }
-                else
-                {
-                    var enterDistance = math.max(0f, request.Reach - _settings.holdMargin);
-                    if (math.distancesq(position.Position, targetPosition.Position) > enterDistance * enterDistance)
-                        continue;
-                }
+                else if (edge > reachEdge)
+                    continue;
 
                 ref var engaged = ref _engagementAspect.Engaged.Add(entity);
                 engaged.Target = packedTarget;

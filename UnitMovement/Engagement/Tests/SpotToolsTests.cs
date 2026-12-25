@@ -92,22 +92,39 @@
         }
 
         [Test]
-        public void LayerCount_StopsAtReach()
+        public void LayerGap_SameForAnyTarget()
         {
-            // Удар 1.5 минус зазор 0.3. Второй слой на 1.19 м достаём, третий на 1.67 м уже нет
-            Assert.AreEqual(2, SpotTools.LayerCount(0.2f, 0.27f, 0.23f, 1.2f));
-            Assert.AreEqual(1, SpotTools.LayerCount(0.2f, 0.27f, 0.23f, 0.5f));
-            Assert.AreEqual(1, SpotTools.LayerCount(4.4f, 0.27f, 0.23f, 1.2f));
+            // Зазор между краями тел это место минус оба тела. От размера цели он не зависит
+            foreach (var target in new[] { 0.2f, 0.85f, 4.4f })
+            {
+                var gap = SpotTools.LayerDistance(target, 0.27f, 0.23f, 1) - target - 0.27f;
+                Assert.AreEqual(SpotTools.LayerGap(0.27f, 0.23f, 1), gap, Epsilon, $"target {target}");
+            }
         }
 
         [Test]
-        public void CanReach_BigBodyStandsFurther()
+        public void LayerCount_StopsAtReach()
         {
-            // Второй слой мечника на 1.19 м. Гоблин 0.27 достаёт, Громила 0.4 стоит на 1.32 м и не достаёт
-            var layer = SpotTools.LayerDistance(0.2f, 0.27f, 0.23f, 1);
+            // Удар 1.05 от края минус зазор 0.3. Второй слой с зазором 0.72 м достаём, третий с 1.2 м уже нет
+            Assert.AreEqual(2, SpotTools.LayerCount(0.27f, 0.23f, 0.75f));
+            Assert.AreEqual(1, SpotTools.LayerCount(0.27f, 0.23f, 0.6f));
+        }
 
-            Assert.IsTrue(SpotTools.CanReach(layer, 0.27f, 0.27f, 1.2f));
-            Assert.IsFalse(SpotTools.CanReach(layer, 0.4f, 0.27f, 1.2f));
+        [Test]
+        public void LayerCount_FirstLayerEvenWhenReachShorterThanGap()
+        {
+            Assert.AreEqual(1, SpotTools.LayerCount(0.27f, 0.23f, 0.1f));
+        }
+
+        [Test]
+        public void LayerGap_SecondLayerOnlyForLongerReach()
+        {
+            // Гоблин бьёт на 1.05 от края, Громила на 0.9. Зазор второго слоя 0.72 м,
+            // гоблин его достаёт, Громила нет. Тело бьющего на это не влияет, крупный стоит дальше от центра
+            var second = SpotTools.LayerGap(0.27f, 0.23f, 1);
+
+            Assert.LessOrEqual(second, 1.05f - 0.3f);
+            Assert.Greater(second, 0.9f - 0.3f);
         }
 
         [Test]
