@@ -12,6 +12,7 @@
 
     /// <summary>
     /// Сначала урон снимает щит цели, остаток идёт в здоровье.
+    /// Щит списываем сразу, иначе несколько ударов за кадр погасил бы один и тот же остаток.
     /// </summary>
 #if ENABLE_IL2CPP
     using Unity.IL2CPP.CompilerServices;
@@ -43,16 +44,12 @@
                 if (!_shieldCharacteristicAspect.Shield.Has(destinationEntity)) continue;
 
                 ref var shield = ref _shieldCharacteristicAspect.Shield.Get(destinationEntity);
-                var shieldValue = shield.Value;
-                var shieldDamage = Mathf.Min(shieldValue, request.Value);
-
-                var shieldRequestEntity = _world.NewEntity();
-                ref var shieldRequest = ref _shieldCharacteristicAspect.ChangeShield.Add(shieldRequestEntity);
-                shieldRequest.Source = request.Source;
-                shieldRequest.Destination = request.Destination;
-                shieldRequest.Value = -shieldDamage;
-
+                var shieldDamage = Mathf.Min(shield.Value, request.Value);
+                shield.Value -= shieldDamage;
                 request.Value -= shieldDamage;
+
+                if (shield.Value <= 0f)
+                    _shieldCharacteristicAspect.Shield.Del(destinationEntity);
             }
         }
     }
