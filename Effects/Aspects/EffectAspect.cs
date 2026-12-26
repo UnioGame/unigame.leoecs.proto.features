@@ -29,6 +29,7 @@ namespace UniGame.Ecs.Proto.Effects.Aspects
         public ProtoPool<ViewInstanceTypeComponent> ViewInstanceType;
         public ProtoPool<EffectTagsComponent> Tags;
         public ProtoPool<EffectStackComponent> Stack;
+        public ProtoPool<EffectLayersComponent> Layers;
         public ProtoPool<EffectDurationOverrideComponent> DurationOverride;
         public ProtoPool<EffectHitComponent> Hit;
         

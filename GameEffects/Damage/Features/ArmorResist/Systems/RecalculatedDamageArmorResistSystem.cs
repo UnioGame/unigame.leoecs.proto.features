@@ -38,6 +38,8 @@
 			foreach (var entity in _filter)
 			{
 				ref var request = ref _damageAspect.ApplyDamage.Get(entity);
+				if (request.IgnoreArmor)
+					continue;
 				if (!request.Effector.Unpack(_world, out var effectorEntity))
 					continue;
 				if (!_damageTypesAspect.PhysicsDamage.Has(effectorEntity))

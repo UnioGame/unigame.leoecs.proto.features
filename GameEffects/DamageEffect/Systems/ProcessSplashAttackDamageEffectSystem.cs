@@ -64,6 +64,7 @@
                 request.Source = effect.Source;
                 request.Effector = _world.PackEntity(entity);
                 request.Destination = effect.Destination;
+                request.Hit = _effectAspect.Hit.Has(entity) ? _effectAspect.Hit.Get(entity).Value : null;
                 var criticalMultiplier = 1f;
                 if (_criticalAttackChanceAspect.CriticalAttackMarker.Has(sourceEntity))
                 {

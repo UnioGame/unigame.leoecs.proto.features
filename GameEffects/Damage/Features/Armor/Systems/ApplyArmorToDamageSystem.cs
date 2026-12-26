@@ -11,7 +11,8 @@
 
     /// <summary>
     /// Плоская броня: каждый удар по цели с бронёй ослабляется на её значение, но не меньше 1 урона.
-    /// Так броня наказывает частые слабые удары (лучник 10 → 7) сильнее редких сильных (мечник 30 → 27).
+    /// Так броня наказывает частые слабые удары (10 → 7) сильнее редких сильных (30 → 27).
+    /// Урон с признаком IgnoreArmor броня не замечает.
     /// </summary>
 #if ENABLE_IL2CPP
     using Unity.IL2CPP.CompilerServices;
@@ -40,7 +41,7 @@
             foreach (var entity in _filter)
             {
                 ref var request = ref _damageAspect.ApplyDamage.Get(entity);
-                if (request.Value <= 0f)
+                if (request.Value <= 0f || request.IgnoreArmor)
                     continue;
                 if (!request.Destination.Unpack(_world, out var destinationEntity))
                     continue;

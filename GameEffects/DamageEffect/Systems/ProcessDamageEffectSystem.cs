@@ -57,6 +57,7 @@
                 request.Source = effect.Source;
                 request.Effector = _world.PackEntity(entity);
                 request.Destination = effect.Destination;
+                request.Hit = _effectAspect.Hit.Has(entity) ? _effectAspect.Hit.Get(entity).Value : null;
                 request.Value = damage.Value * abilityPower;
             }
         }

@@ -10,6 +10,7 @@
     /// <summary>
     /// Стак эффектов. Только что собранный эффект с ключом стака ищет на цели живой эффект с тем же ключом.
     /// Нашёл, тогда продлевает его и удаляется сам. Так периодический урон одного конфига не бьёт дважды.
+    /// Стак со слоями ещё и отдаёт живому свои слои.
     /// </summary>
 #if ENABLE_IL2CPP
     using Unity.IL2CPP.CompilerServices;
@@ -49,11 +50,24 @@
                     continue;
 
                 Refresh(ref liveDuration, fresh.Duration, fresh.CreatingTime);
+                if (aspect.Layers.Has(effect) && aspect.Layers.Has(live))
+                {
+                    ref var liveLayers = ref aspect.Layers.Get(live);
+                    liveLayers.Count = AddLayers(liveLayers.Count, aspect.Layers.Get(effect).Count, liveLayers.Max);
+                }
+
                 world.DelEntity(effect);
                 return true;
             }
 
             return false;
+        }
+
+        // Слои после наложения. Наложение без числа даёт один слой, потолок ноль значит без потолка
+        public static int AddLayers(int live, int added, int max)
+        {
+            var sum = live + Mathf.Max(1, added);
+            return max > 0 ? Mathf.Min(sum, max) : sum;
         }
 
         // Конец срока не раньше, чем через duration от now. Отрицательный срок значит навсегда

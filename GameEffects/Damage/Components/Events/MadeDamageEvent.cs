@@ -1,6 +1,7 @@
 ﻿namespace UniGame.Ecs.Proto.Gameplay.Damage.Components.Events
 {
     using System;
+    using Effects.Data;
     using LeoEcs.Proto;
     using Leopotam.EcsProto;
     using Leopotam.EcsProto.QoL;
@@ -21,9 +22,18 @@
     {
         public float Value;
         public bool IsCritical;
+
+        // Какую часть Value дала прибавка к урону по цели
+        public float Bonus;
         
         public ProtoPackedEntity Source;
         public ProtoPackedEntity Destination;
+
+        // Эффект, который нанёс урон. Мгновенный эффект к чтению события уже умер, длительный ещё жив
+        public ProtoPackedEntity Effector;
+
+        // Контекст удара, который нанёс урон. Пусто значит, что это не удар, а например тик длительного эффекта
+        public HitContext Hit;
         
         public void SetHandlers(IProtoPool<MadeDamageEvent> pool) => pool.SetResetHandler(AutoReset);
         
@@ -31,6 +41,9 @@
         {
             c.Value = 0.0f;
             c.IsCritical = false;
+            c.Bonus = 0.0f;
+            c.Effector = default;
+            c.Hit = null;
         }
     }
 }

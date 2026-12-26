@@ -98,6 +98,10 @@
         // Что делать, если на цели уже живёт эффект этого конфига
         public EffectStacking stacking;
 
+        // Потолок слоёв у стака Layers. Ноль значит без потолка
+        [Min(0)]
+        public int maxLayers;
+
         public TargetType TargetType => targetType;
 
         public void ComposeEntity(ProtoWorld world, ProtoEntity effectEntity)
@@ -125,6 +129,13 @@
 
             if (stacking != EffectStacking.None)
                 world.AddComponent<EffectStackComponent>(effectEntity).Key = this;
+
+            if (stacking == EffectStacking.Layers)
+            {
+                ref var layers = ref world.GetOrAddComponent<EffectLayersComponent>(effectEntity);
+                layers.Max = maxLayers;
+                layers.Count = EffectStackTools.AddLayers(0, layers.Count, maxLayers);
+            }
 
             return true;
         }

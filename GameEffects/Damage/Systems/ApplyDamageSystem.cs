@@ -57,6 +57,10 @@
                 madeDamage.Source = request.Source;
                 madeDamage.Destination = request.Destination;
                 madeDamage.IsCritical = request.IsCritical;
+                madeDamage.Effector = request.Effector;
+                madeDamage.Hit = request.Hit;
+                // Броня и щит срезали урон, прибавка не может быть больше остатка
+                madeDamage.Bonus = Math.Min(request.Bonus, request.Value);
 
                 if (!request.IsCritical) continue;
                 
