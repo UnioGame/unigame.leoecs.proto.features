@@ -56,11 +56,24 @@
                     case UniTaskStatus.Pending:
                         continue;
                     case UniTaskStatus.Succeeded:
+                        // Владелец умер раньше, чем ресурс загрузился. Загрузку отменили, это не ошибка
+                        if (IsOwnerGone(taskEntity))
+                        {
+                            _ownershipAspect.Kill(taskEntity);
+                            continue;
+                        }
+
                         TaskSucceededCallback(taskComponent.Value, taskEntity);
                         _gameResourceAspect.LoadTask.Del(taskEntity);
                         break;
                 }
             }
+        }
+
+        private bool IsOwnerGone(ProtoEntity taskEntity)
+        {
+            return _gameResourceAspect.SpawnResource.Has(taskEntity) &&
+                   _gameResourceAspect.SpawnResource.Get(taskEntity).ResourceLifeTime is { IsTerminated: true };
         }
 
         private void TaskSucceededCallback(UniTask<GameResourceResult> loadTask, ProtoEntity taskEntity)
