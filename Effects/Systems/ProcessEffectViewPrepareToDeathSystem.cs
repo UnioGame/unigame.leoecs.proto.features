@@ -3,7 +3,6 @@
 	using System;
 	using Aspects;
 	using Components;
-	using Game.Ecs.Core.Components;
 	using UniGame.Proto.Ownership;
 	using Leopotam.EcsProto;
 	using Leopotam.EcsProto.QoL;
@@ -11,7 +10,7 @@
 	using UniGame.LeoEcs.Bootstrap.Runtime.Attributes;
 
 	/// <summary>
-	/// Сущность начинает умирать: убирает визуалы эффектов, которые к ней привязаны.
+	/// Убирает визуал эффекта, когда его хозяин умирает или уже умер. Иначе визуал уйдёт в пул вместе с объектом хозяина.
 	/// </summary>
 #if ENABLE_IL2CPP
 	using Unity.IL2CPP.CompilerServices;
@@ -28,10 +27,6 @@
 		private OwnershipAspect _ownershipAspect;
 		private EffectAspect _effectAspect;
 
-		private ProtoIt _prepareDeathFilter = It
-			.Chain<PrepareToDeathComponent>()
-			.End();
-		
 		// Визуал в мире без живого источника хозяина не имеет, его уберёт срок жизни
 		private ProtoIt _viewFilter = It
 			.Chain<EffectViewComponent>()
@@ -40,18 +35,13 @@
 
 		public void Run()
 		{
-			foreach (var eventEntity in _prepareDeathFilter)
+			foreach (var viewEntity in _viewFilter)
 			{
-				ref var prepareToDeathEvent = ref _ownershipAspect.PrepareToDeath.Get(eventEntity);
-				
-				foreach (var viewEntity in _viewFilter)
-				{
-					ref var ownerLinkComponent = ref _ownershipAspect.OwnerLink.Get(viewEntity);
-					if (!ownerLinkComponent.Value.Equals(prepareToDeathEvent.Source))
-						continue;
-					
-					_effectAspect.DestroyEffectViewSelfRequest.TryAdd(viewEntity);
-				}
+				ref var ownerLinkComponent = ref _ownershipAspect.OwnerLink.Get(viewEntity);
+				if (ownerLinkComponent.Value.Unpack(_world, out var owner) && !_ownershipAspect.PrepareToDeath.Has(owner))
+					continue;
+
+				_effectAspect.DestroyEffectViewSelfRequest.TryAdd(viewEntity);
 			}
 		}
 	}
